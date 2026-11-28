@@ -21,8 +21,10 @@ Third-party packages can be dropped into
 `add-ons/<vendor>/<package>/addon.json`. The metadata loader checks the
 manifest and entrypoint paths without executing package code.
 
-See [docs/ADDON-SYSTEM.md](docs/ADDON-SYSTEM.md) and
-[docs/CLI.md](docs/CLI.md).
+See [docs/ADDON-SYSTEM.md](docs/ADDON-SYSTEM.md),
+[docs/CLI.md](docs/CLI.md) and the
+[Runtime implementation roadmap](docs/RUNTIME-IMPLEMENTATION-ROADMAP.md) for the
+compiler/runtime backlog, RedoxOS portability investigation and RustPython migration plan.
 
 ## 🌈 Headless CLI
 

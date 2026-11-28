@@ -517,3 +517,78 @@ Track support per ACE, behavior and target where necessary. Add-on-level status 
 Use the four repositories above to study feature breadth, ACE presentation, parameter design, callback semantics, extension packaging and runtime separation. Do not copy source files, icons, bundled libraries or assets into ImpossibleEngine without reviewing the applicable repository and third-party licenses. Preserve provenance for any code that is intentionally reused.
 
 The goal is a Rust-first engine with a rich visual authoring surface and explicit, portable execution contracts—not a JavaScript compatibility layer for old Construct addons.
+
+## 🌈 9. RedoxOS portability and Python runtime evolution
+
+**Status:** research and staged migration roadmap; no Redox compatibility or interpreter replacement is claimed as implemented.
+
+ImpossibleEngine should progressively reduce its dependence on a single host OS and Python implementation. RedoxOS is an explicit portability target to investigate, while RustPython is a possible long-term Python runtime that could reduce the amount of CPython-specific infrastructure. These are related goals, but separate workstreams: a Rust-based Python interpreter does not automatically provide GTK, GObject Introspection, native extension compatibility or an OS graphics backend.
+
+### 🌈 9.1 Current desktop GUI boundary
+
+The current desktop prototype uses:
+- CPython;
+- GTK 3;
+- PyGObject (\`gi\`);
+- GtkBuilder \`.ui\` files;
+- GTK CSS.
+
+The project model, JSON persistence, add-on registry and authoring operations are intended to remain independent from GTK. Preserve and strengthen that boundary: GUI code should be an adapter over toolkit-independent operations, not the owner of project semantics or engine behavior.
+
+### 🌈 9.2 RedoxOS compatibility investigation
+
+Treat RedoxOS support as an investigation until every dependency is verified on a reproducible Redox environment. Do not infer that a successful CPython port means the complete GUI stack works.
+
+Audit and test each layer independently:
+1. **Python runtime:** establish which CPython version, standard-library modules, packaging tools and native ABI are available in the target Redox build.
+2. **GTK 3:** verify the actual GTK 3 port, supported backend (including Orbital and/or X11 where applicable), window creation, input, clipboard, text rendering and CSS behavior. Record the exact Redox revision and package/build source.
+3. **GLib/GObject:** verify GLib, GObject, GObject Introspection and the required development metadata.
+4. **PyGObject:** build and run \`gi\` against the exact GTK/GLib versions. Check whether the required typelibs are present and loadable, especially \`Gtk-3.0\`, \`GObject-2.0\` and \`Gio-2.0\`.
+5. **GtkBuilder and resources:** load the existing \`.ui\` files, CSS and icons; test signals, dialogs, menus, file choosers, drag-and-drop and accessibility features used by the editor.
+6. **Packaging and CI:** document reproducible build instructions and add a Redox smoke-test job when the toolchain and runner make that practical.
+
+The investigation must distinguish these outcomes:
+- **Python CLI/headless:** the interpreter and toolkit-independent project operations work.
+- **GTK desktop GUI:** GTK 3 and PyGObject work together on the selected Redox graphics backend.
+- **Reduced GUI:** only a documented subset of widgets or features works.
+- **Alternative native GUI:** the GTK dependency is not viable and a separate GUI adapter is required.
+
+Do not mark Redox as supported based solely on package availability, a successful library build, or a screenshot. Require an end-to-end smoke test that opens a project, edits it, saves it, reopens it and exercises representative editor workflows.
+
+### 🌈 9.3 CPython to RustPython migration
+
+Track a gradual, compatibility-first migration from [CPython](https://www.python.org/) to [RustPython](https://github.com/RustPython/RustPython). RustPython is an interpreter implemented in Rust; adopting it does not mean rewriting all ImpossibleEngine application code in Rust, nor does it guarantee compatibility with CPython's C-extension ecosystem.
+
+The migration should proceed in stages:
+1. **Inventory CPython coupling.** Identify native extensions, C-API dependencies, packaging assumptions, subprocess behavior, import hooks, standard-library dependencies and any code relying on CPython-specific implementation details.
+2. **Define the supported Python contract.** Document the Python language version and standard-library/API subset required by the project. Keep application semantics independent from interpreter-specific behavior.
+3. **Make the core interpreter-neutral.** Keep project model, serialization, validation, add-on metadata, compiler orchestration and headless operations in portable Python where practical. Avoid importing GTK or other desktop-only modules from core/CLI startup paths.
+4. **Build a RustPython compatibility prototype.** Run the existing headless CLI and unit-test suite under RustPython. Add compatibility tests for imports, filesystem access, JSON, threading/async behavior where used, subprocesses and package loading.
+5. **Resolve dependency gaps explicitly.** Prefer pure-Python dependencies where practical. For each native extension, decide whether to replace it, provide a Rust-native implementation, isolate it behind an adapter, or retain CPython for that feature. Do not assume PyO3 extensions built for CPython will load in RustPython.
+6. **Introduce a selectable runtime adapter.** Keep CPython as the reference runtime while RustPython support is experimental. Make runtime selection explicit in development tooling and CI; never silently change the interpreter used by existing users.
+7. **Reach headless parity first.** Require the same project validation, add-on discovery, CLI output and test behavior before considering RustPython a supported runtime.
+8. **Evaluate the GUI separately.** PyGObject is a native binding stack, not a pure-Python dependency. Verify whether it can operate with RustPython; if not, retain CPython for the GTK frontend during transition or move the GUI to an independent Rust frontend. Do not make the GUI migration a prerequisite for testing RustPython in the headless core.
+9. **Promote only with evidence.** Document supported modules, known limitations, performance, packaging and platform matrix. Keep a CPython fallback until RustPython passes the project's compatibility and release gates.
+
+### 🌈 9.4 Relationship to the Rust architecture
+
+This work complements, but does not replace, the existing Rust runtime/compiler roadmap:
+- RustPython concerns execution of the editor/application's Python code.
+- The native ImpossibleEngine runtime/compiler remains a separate Rust component.
+- The GTK GUI remains an adapter until an alternative frontend is implemented and validated.
+- RustMultiConsoleFoundation remains the owner of platform-specific native/browser host integration where its contract applies.
+- Bevy, Slint, Iced or another Rust GUI technology may be evaluated as frontend options, but no toolkit is selected by this roadmap section.
+
+The long-term target is a portable architecture with a headless core, explicit host/frontend adapters, a native Rust engine runtime, and a choice of application scripting interpreter where compatibility permits. Avoid a big-bang rewrite: preserve working behavior and migrate one boundary at a time.
+
+### 🌈 9.5 Acceptance milestones
+
+- [ ] Publish a RedoxOS dependency/portability matrix with verified package versions and backend status.
+- [ ] Run the headless CLI and core tests on RedoxOS, or document the precise blocker.
+- [ ] Produce a minimal GTK 3 + PyGObject + GtkBuilder Redox smoke test.
+- [ ] Record a feature-by-feature GUI compatibility result; do not label partial support as full support.
+- [ ] Complete the CPython-specific dependency and API inventory.
+- [ ] Run a representative headless ImpossibleEngine test suite under RustPython.
+- [ ] Provide parity for project loading/saving, validation, add-on discovery and CLI JSON output.
+- [ ] Decide and document the long-term GUI strategy based on the verified PyGObject/RustPython compatibility results.
+- [ ] Keep CPython as the supported fallback until the RustPython release gate is met.

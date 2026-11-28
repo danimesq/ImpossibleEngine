@@ -172,3 +172,52 @@ It may be called **implemented** only when:
 - [Foundation Nintendo 3DS backend plan](https://github.com/danimesq/RustMultiConsoleFoundation/blob/main/docs/nintendo-3ds-backend.md)
 - [ImpossibleEngine Bevy integration and Rust editor options](BEVY-INTEGRATION-AND-RUST-EDITOR.md)
 - [Runtime implementation roadmap](RUNTIME-IMPLEMENTATION-ROADMAP.md)
+
+
+## 🌈 5A. Optional networked projects: Iroh, Pretendo and local wireless
+
+The 3DS export may eventually support online or nearby multiplayer, but the platform host and project semantics must remain separate.
+
+### Foundation owns transport
+
+ImpossibleEngine-generated code must consume Foundation's transport-neutral networking contract. It must not import `iroh`, Tokio, ctru-rs, libctru, UDS or socket types directly.
+
+A project runtime may request:
+- an authenticated peer session;
+- reliable messages for handshake and match/control state;
+- bounded datagrams for time-sensitive updates, if the backend supports them;
+- local discovery or explicit invitations;
+- local-wireless capability where available;
+- network diagnostics and offline fallback.
+
+The compiled project still owns application-level identity, match admission, authority, message schema and gameplay rules. A relay is not a game server and must not be treated as an authority for project state.
+
+### Iroh is the preferred P2P candidate, not a 3DS compatibility promise
+
+Iroh provides encrypted QUIC connectivity, peer identities, direct-path establishment and relay fallback. Foundation will evaluate whether the selected Iroh release can compile and run on the 3DS target using its SOC socket stack. This requires separate proof of Tokio/task behavior, UDP, TLS, entropy, DNS, relay access and memory budgets.
+
+If direct Iroh is not viable, a Foundation gateway may bridge a 3DS-supported transport to an Iroh endpoint or authoritative service. Such a gateway is an explicit extra hop and trust boundary; it must not be presented as direct Iroh connectivity.
+
+### Pretendo is not a generic game-hosting API
+
+[Pretendo Network](https://pretendo.network/) recreates Nintendo Network services for supported games. Its developer documentation covers NEX, PRUDP and RMC. A new ImpossibleEngine title does not automatically receive matchmaking, accounts, rankings or friend services merely because a console uses Pretendo.
+
+Possible future work:
+- study the documented protocol stack;
+- coordinate with Pretendo maintainers if a compatible homebrew-title integration is desired;
+- keep a project-owned server and Iroh option independent;
+- never require a PNID, NNID, Nimbus or Nintendo service patch for a project's own independent backend.
+
+Nintendo's 2024-04-08 online-service shutdown did not disable ordinary homebrew Internet connectivity. Official Nintendo Network game services and third-party homebrew networking are distinct.
+
+### Local wireless and offline fallback
+
+Foundation may expose UDS local wireless separately from Internet sockets. An ImpossibleEngine project can declare optional local-multiplayer requirements, but it must provide a fallback when the target has no compatible local-wireless service.
+
+A project remains runnable offline unless its author explicitly declares a required remote service. Validation must report the exact unavailable capability rather than silently dropping network-dependent events.
+
+References:
+- [Iroh documentation](https://docs.rs/iroh/latest/iroh/)
+- [Pretendo developer documentation](https://developer.pretendo.network/)
+- [ctru-rs SOC and UDS services](https://rust3ds.github.io/ctru-rs/)
+- [Nintendo online-service discontinuation](https://pt-americas-support.nintendo.com/app/answers/detail/a_id/63230/p/605/c/950)

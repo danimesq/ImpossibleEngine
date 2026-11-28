@@ -57,3 +57,10 @@ GUI and CLI share the toolkit-independent operations in
 `impossible.operations`. Add-on selection is stored in the project `usedAddons`
 field. The CLI does not introduce a second project model or a parallel add-on
 registry.
+
+## 🌈 Bevy research
+
+See [Bevy integration and Rust editor options](docs/BEVY-INTEGRATION-AND-RUST-EDITOR.md)
+for two independent, compatible proposals: an optional Bevy ECS/2D/3D runtime
+and a possible Rust + Bevy UI editor. This is an architectural investigation,
+not an implementation or a commitment to remove GTK.

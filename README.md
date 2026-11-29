@@ -91,3 +91,10 @@ See [multiPong: one declarative project, consumer-owned Rust](docs/BUILTIN-PONG-
 ## 🌈 Compiler boundary
 
 ImpossibleEngine owns the generic Event Sheet compiler and Rust code generation. Generated projects are consumer-owned crates that depend on Foundation's game-agnostic runtime, not Foundation game-specific crates. See [Event Sheets to IR to Rust](docs/EVENT-SHEETS-JSON-TO-RUST.md) for the implemented compiler slice and explicit remaining stages.
+
+## 🌈 Website & documentation
+
+- **[ImpossibleEngine website](https://gamlr.github.io/ImpossibleEngineSite/)** — the project introduction and its **The Post-AI game engine** positioning.
+- **[ImpossibleEngine Documentation](https://github.com/danimesq/ImpossibleEngineDocs)** — the MkDocs handbook covering setup, architecture, Event Sheet compilation, Foundation integration, exports, platform status, and contribution workflow.
+
+The documentation is maintained separately from the engine source so architecture and platform contracts can be reviewed and evolved independently.

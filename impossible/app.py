@@ -140,6 +140,8 @@ class ImpossibleWindow:
                 self.status_label.set_text("Generic compilation is not wired to a runtime backend yet")
         elif action == "run_project":
             self.status_label.set_text("Preview host integration is not connected yet")
+        elif action == "export_project":
+            self.on_export_project()
         elif action == "about":
             dialog = Gtk.AboutDialog(transient_for=self.window, modal=True)
             dialog.set_program_name("ImpossibleEngine")
@@ -151,6 +153,62 @@ class ImpossibleWindow:
             self.window.close()
         else:
             self.status_label.set_text("Command not available: " + action)
+
+    def on_export_project(self) -> None:
+        """Show the exporter picker mockup; no platform build is performed."""
+        from .ui.ribbon_spec import EXPORTERS
+
+        dialog = Gtk.Dialog(title="Export project", transient_for=self.window, modal=True)
+        dialog.add_button("Close", Gtk.ResponseType.CLOSE)
+        dialog.set_default_size(520, 300)
+        area = dialog.get_content_area()
+        area.set_spacing(10)
+        area.set_margin_top(16)
+        area.set_margin_bottom(16)
+        area.set_margin_start(16)
+        area.set_margin_end(16)
+        area.pack_start(label("Choose an exporter", "card-title"), False, False, 0)
+        area.pack_start(label("Select a target to see its export status.", "muted"), False, False, 0)
+
+        for exporter in EXPORTERS:
+            option = Gtk.Button()
+            option.set_relief(Gtk.ReliefStyle.NONE)
+            option.get_style_context().add_class("exporter-option")
+            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+            row.set_margin_top(8)
+            row.set_margin_bottom(8)
+            row.set_margin_start(10)
+            row.set_margin_end(10)
+            icon = Gtk.Image.new_from_icon_name(exporter["icon"], Gtk.IconSize.DIALOG)
+            icon.set_pixel_size(32)
+            details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+            details.pack_start(label(exporter["name"], "exporter-name"), False, False, 0)
+            details.pack_start(label(exporter["description"], "muted"), False, False, 0)
+            row.pack_start(icon, False, False, 0)
+            row.pack_start(details, True, True, 0)
+            row.pack_end(Gtk.Image.new_from_icon_name("go-next-symbolic", Gtk.IconSize.MENU), False, False, 0)
+            option.add(row)
+            option.connect("clicked", lambda _button, item=exporter: self._show_exporter_unavailable(dialog, item["name"]))
+            area.pack_start(option, False, False, 0)
+
+        dialog.show_all()
+        dialog.run()
+        dialog.destroy()
+
+    def _show_exporter_unavailable(self, parent: Gtk.Dialog, exporter_name: str) -> None:
+        """Clearly mark the selected exporter as a not-yet-implemented feature."""
+        parent.destroy()
+        notice = Gtk.MessageDialog(
+            self.window,
+            Gtk.DialogFlags.MODAL,
+            Gtk.MessageType.INFO,
+            Gtk.ButtonsType.OK,
+            "%s",
+            f"{exporter_name} exporter is not implemented yet.",
+        )
+        notice.format_secondary_text("This is an interface mockup only. No files have been exported.")
+        notice.run()
+        notice.destroy()
 
     def _connect_navigation(self) -> None:
         mapping = {"nav_events": "events", "nav_layouts": "layouts", "nav_objects": "objects", "nav_assets": "assets", "nav_platforms": "platforms"}

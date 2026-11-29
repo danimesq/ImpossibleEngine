@@ -13,14 +13,16 @@ game semantics should not be tied to a specific graphics API or console CPU.
 A target backend lowers the project's portable meaning into platform-specific
 assets, code and runtime requirements.
 
-The Sega Master System is a valuable first constrained 8-bit target because
-the Street Chaves SMS project provides a real game/ROM, documented hardware
-behavior, asset formats and an incremental Rust migration. Mega Drive and
-modern targets can use the same high-level authoring concepts while retaining
-their own execution models.
+The Sega Master System is a valuable constrained 8-bit target because the
+Street Chaves SMS project provides a real game/ROM, documented hardware
+behavior, asset formats and an incremental Rust migration. Atari 2600, NES
+and Commodore 64 are also in scope, but each needs its own verified graphics,
+audio, memory and output pipeline. Mega Drive, Nintendo 3DS and modern targets
+reuse the authoring model while retaining their own execution models.
 
 This document describes a future architecture. It does not claim that SMS,
-Mega Drive or Z80 code generation is currently implemented in ImpossibleEngine.
+Mega Drive, Atari 2600, NES or Commodore 64 code generation is currently
+implemented in ImpossibleEngine.
 
 ## Responsibilities and boundaries
 
@@ -99,8 +101,18 @@ A project selects a target profile such as:
 
 - modern native;
 - WebAssembly;
+- Nintendo 3DS;
 - Sega Master System;
-- Sega Mega Drive.
+- Sega Mega Drive;
+- Atari 2600;
+- Nintendo Entertainment System (NES);
+- Commodore 64.
+
+These profiles are not interchangeable. In particular, Atari 2600 needs a
+TIA/RIOT scanline-aware renderer and ROM generator; NES needs a PPU/APU and
+mapper-aware pipeline; Commodore 64 needs a 6510/VIC-II/SID/CIA-aware pipeline.
+A shared 6502-family toolchain may help with code generation, but it does not
+provide the target-specific display, audio, memory or packaging layers.
 
 A profile describes the execution model, CPU/ABI, memory budgets, display,
 graphics, audio, input, storage, artifact format and supported runtime
@@ -155,6 +167,20 @@ For gameplay, only semantics that can be represented and validated on the
 target should be lowered. The SMS backend must not silently substitute
 unbounded floating-point physics, dynamic allocation or modern host services
 for constrained hardware behavior.
+
+## Atari 2600, NES and Commodore 64
+
+These three targets belong in the same high-level authoring family but must
+have independent lowering passes. Atari 2600 is especially unusual: the TIA
+has no conventional framebuffer or tilemap, so the Foundation must generate
+and validate scanline kernels and TIA object schedules from render intent.
+The ImpossibleEngine author supplies logical sprites and target variants,
+not hand-written scanline code. NES and Commodore 64 have different graphics
+and audio chips and must not inherit the Atari renderer.
+
+See [Built-in Pong: shared game contract and Atari 2600 export](BUILTIN-PONG-MULTITARGET-PLAN.md)
+for the first proposed vertical slice and its current implementation-status
+audit.
 
 ## Mega Drive and modern targets
 
@@ -247,11 +273,13 @@ independently.
    SMS backend exists.
 5. Add a read-only SMS target profile backed by verified facts from the SMS
    repository and hardware documentation.
-6. Prototype target-specific asset validation and preview using Foundation
+6. Add Atari 2600, NES and Commodore 64 as separate read-only profiles, each
+   backed by its own hardware and toolchain research.
+7. Prototype target-specific asset validation and preview using Foundation
    tooling.
-7. Integrate an SMS build only after the Foundation can independently build
-   and validate a real ROM.
-8. Add Mega Drive after its own hardware and toolchain research, not by
+8. Integrate each console build only after the Foundation can independently
+   build and validate a real target artifact.
+9. Add Mega Drive after its own hardware and toolchain research, not by
    copying the SMS backend.
 
 ## Acceptance criteria

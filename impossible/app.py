@@ -199,9 +199,12 @@ class ImpossibleWindow:
         """Clearly mark the selected exporter as a not-yet-implemented feature."""
         parent.destroy()
         notice = Gtk.MessageDialog(
-            transient_for=self.window, modal=True,
-            message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.OK,
-            text=f"{exporter_name} exporter is not implemented yet.",
+            self.window,
+            Gtk.DialogFlags.MODAL,
+            Gtk.MessageType.INFO,
+            Gtk.ButtonsType.OK,
+            "%s",
+            f"{exporter_name} exporter is not implemented yet.",
         )
         notice.format_secondary_text("This is an interface mockup only. No files have been exported.")
         notice.run()

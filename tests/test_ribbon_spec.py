@@ -28,8 +28,11 @@ class RibbonSpecTests(unittest.TestCase):
         self.assertTrue(any(item.get("action") == "export_project" for item in BACKSTAGE_ITEMS))
 
     def test_exporters_have_names_icons_and_expected_targets(self):
-        self.assertEqual([item["name"] for item in EXPORTERS], ["Desktop x64", "Web", "Nintendo 3DS"])
-        self.assertEqual(len({item["id"] for item in EXPORTERS}), 3)
+        self.assertEqual(
+            [item["id"] for item in EXPORTERS],
+            ["pc-modern", "web-wasm", "nintendo-3ds", "atari-2600"],
+        )
+        self.assertEqual(len({item["id"] for item in EXPORTERS}), 4)
         self.assertTrue(all(item["icon"] for item in EXPORTERS))
 
     def test_home_ribbon_exposes_export(self):

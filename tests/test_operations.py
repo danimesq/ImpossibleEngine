@@ -100,5 +100,17 @@ class SharedEditorOperationsTests(unittest.TestCase):
         self.assertEqual(restored.used_addons, [])
 
 
+
+    def test_music_assets_can_have_independent_legacy_variants(self):
+        from impossible.model import Asset
+        music = Asset("asset-theme", "Theme", "music", "music/theme.ogg")
+        self.project.assets.append(music)
+
+        set_asset_variant(self.project, "asset-theme", "atari-2600", "music/theme-tia.json")
+        set_asset_variant(self.project, "asset-theme", "nes", "music/theme-nes.json")
+        self.assertEqual(music.source_for("atari-2600"), "music/theme-tia.json")
+        self.assertEqual(music.source_for("nes"), "music/theme-nes.json")
+        self.assertEqual(music.source_for("pc-modern"), "music/theme.ogg")
+
 if __name__ == "__main__":
     unittest.main()

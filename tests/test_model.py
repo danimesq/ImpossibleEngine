@@ -71,5 +71,81 @@ class PlatformVariantTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "usedAddons must be an array"):
             Project.from_dict({"name": "Invalid", "usedAddons": ["plugin.sprite"]})
 
+
+    def test_native_editor_model_round_trips_assets_layouts_and_event_sheets(self):
+        original = {
+            "format": "impossible-engine-project",
+            "projectFormatVersion": 1,
+            "name": "multiPong",
+            "activePlatform": "pc-modern",
+            "usedAddons": [{"type": "plugin", "id": "plugin.sprite"}],
+            "objectTypes": {"items": ["Paddle"], "subfolders": []},
+            "layouts": {"items": ["Game"], "subfolders": []},
+            "eventSheets": {"items": ["GameEvents"], "subfolders": []},
+            "rootFileFolders": {"music": {"items": [], "subfolders": []}},
+            "editorModel": {
+                "schemaVersion": 1,
+                "event_sheets": [{
+                    "id": "sheet-game", "name": "Game",
+                    "events": [{"id": "event-start", "name": "Start",
+                                "conditions": ["On layout start"], "actions": ["Reset ball"]}],
+                }],
+                "assets": [{
+                    "id": "asset-paddle", "name": "Paddle", "kind": "sprite",
+                    "source": "images/paddle.svg",
+                    "variants": {"atari-2600": "images/paddle-atari.svg"},
+                    "notes": "",
+                }],
+                "objects": [{
+                    "id": "object-paddle", "name": "Paddle", "asset_id": "asset-paddle",
+                    "base_properties": {}, "platform_overrides": {},
+                }],
+                "layouts": [{
+                    "id": "layout-game", "name": "Game", "event_sheet_id": "sheet-game",
+                    "includes": [], "instances": [{
+                        "id": "instance-paddle", "object_id": "object-paddle", "source_uid": 1,
+                        "position": [10, 20], "size": [8, 42], "hotspot": None,
+                        "variables": {}, "behaviors": {}, "properties": {},
+                    }], "properties": {},
+                }],
+                "metadata": {"gameId": "multipong"},
+            },
+        }
+        restored = Project.from_dict(original)
+        self.assertTrue(restored.native_index)
+        self.assertEqual(restored.event_sheets[0].events[0].name, "Start")
+        self.assertEqual(restored.assets[0].variants["atari-2600"], "images/paddle-atari.svg")
+        self.assertEqual(restored.layouts[0].instances[0].source_uid, 1)
+        serialized = restored.to_dict()
+        again = Project.from_dict(serialized)
+        self.assertEqual(again.assets[0].source, "images/paddle.svg")
+        self.assertEqual(again.metadata["gameId"], "multipong")
+
+    def test_native_music_files_become_platform_variant_assets(self):
+        original = {
+            "format": "impossible-engine-project",
+            "projectFormatVersion": 1,
+            "name": "Music Project",
+            "usedAddons": [],
+            "rootFileFolders": {
+                "music": {
+                    "items": [{"name": "theme.ogg", "sid": 123456789012345,
+                               "type": "audio/ogg"}],
+                    "subfolders": [{
+                        "name": "Boss",
+                        "items": [{"name": "boss-theme.ogg", "sid": 123456789012346}],
+                        "subfolders": [],
+                    }],
+                }
+            },
+            "editorModel": {"schemaVersion": 1},
+        }
+        project = Project.from_dict(original)
+        self.assertEqual(len(project.assets), 2)
+        self.assertTrue(all(asset.kind == "music" for asset in project.assets))
+        self.assertEqual(project.assets[0].source, "music/theme.ogg")
+        self.assertEqual(project.assets[1].source, "music/Boss/boss-theme.ogg")
+
+
 if __name__ == "__main__":
     unittest.main()

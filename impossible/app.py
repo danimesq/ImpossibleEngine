@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Optional
 
@@ -11,6 +12,7 @@ from gi.repository import Gtk, Gdk
 
 from .model import PLATFORM_PROFILES, PROFILE_BY_ID, Event, EventSheet, Project, make_demo_project
 from .storage import load_project, save_project
+from .exporters import ExportError, export_project
 from .operations import (
     add_event,
     add_event_action,
@@ -155,60 +157,129 @@ class ImpossibleWindow:
             self.status_label.set_text("Command not available: " + action)
 
     def on_export_project(self) -> None:
-        """Show the exporter picker mockup; no platform build is performed."""
-        from .ui.ribbon_spec import EXPORTERS
-
+        """Build a saved .ieproj through the Foundation target pipeline."""
         dialog = Gtk.Dialog(title="Export project", transient_for=self.window, modal=True)
-        dialog.add_button("Close", Gtk.ResponseType.CLOSE)
-        dialog.set_default_size(520, 300)
+        dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
+        dialog.add_button("Build export", Gtk.ResponseType.APPLY)
+        dialog.set_default_size(640, 420)
         area = dialog.get_content_area()
         area.set_spacing(10)
         area.set_margin_top(16)
         area.set_margin_bottom(16)
         area.set_margin_start(16)
         area.set_margin_end(16)
-        area.pack_start(label("Choose an exporter", "card-title"), False, False, 0)
-        area.pack_start(label("Select a target to see its export status.", "muted"), False, False, 0)
 
-        for exporter in EXPORTERS:
-            option = Gtk.Button()
-            option.set_relief(Gtk.ReliefStyle.NONE)
-            option.get_style_context().add_class("exporter-option")
-            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
-            row.set_margin_top(8)
-            row.set_margin_bottom(8)
-            row.set_margin_start(10)
-            row.set_margin_end(10)
-            icon = Gtk.Image.new_from_icon_name(exporter["icon"], Gtk.IconSize.DIALOG)
-            icon.set_pixel_size(32)
-            details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
-            details.pack_start(label(exporter["name"], "exporter-name"), False, False, 0)
-            details.pack_start(label(exporter["description"], "muted"), False, False, 0)
-            row.pack_start(icon, False, False, 0)
-            row.pack_start(details, True, True, 0)
-            row.pack_end(Gtk.Image.new_from_icon_name("go-next-symbolic", Gtk.IconSize.MENU), False, False, 0)
-            option.add(row)
-            option.connect("clicked", lambda _button, item=exporter: self._show_exporter_unavailable(dialog, item["name"]))
-            area.pack_start(option, False, False, 0)
+        area.pack_start(label("Choose a target", "card-title"), False, False, 0)
+        area.pack_start(label(
+            "Native, Web and 3DS build the same Rust multiPong core. Atari currently produces an asset preflight report, not a ROM.",
+            "muted",
+        ), False, False, 0)
 
+        target_combo = Gtk.ComboBoxText()
+        for target_id, target_name in (
+            ("pc-modern", "Native · Rust / SDL3"),
+            ("web-wasm", "Web · WebAssembly / Canvas 2D"),
+            ("nintendo-3ds", "Nintendo 3DS · .3dsx"),
+            ("atari-2600", "Atari 2600 · asset preflight only"),
+        ):
+            target_combo.append(target_id, target_name)
+        target_combo.set_active_id("pc-modern")
+        area.pack_start(label("Exporter", "field-label"), False, False, 0)
+        area.pack_start(target_combo, False, False, 0)
+
+        foundation_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        foundation_entry = Gtk.Entry()
+        foundation_entry.set_placeholder_text("Local RustMultiConsoleFoundation checkout")
+        foundation_entry.set_text(os.environ.get("RUST_MULTICONSOLE_FOUNDATION", ""))
+        foundation_entry.set_hexpand(True)
+        foundation_row.pack_start(foundation_entry, True, True, 0)
+        area.pack_start(label("Foundation checkout", "field-label"), False, False, 0)
+        area.pack_start(foundation_row, False, False, 0)
+
+        output_entry = Gtk.Entry()
+        output_entry.set_hexpand(True)
+        if self.project_path is not None:
+            output_entry.set_text(str(self.project_path.parent / "build" / "exports" / "pc-modern"))
+        else:
+            output_entry.set_text(str(Path.cwd() / "build" / "exports" / "pc-modern"))
+        area.pack_start(label("Output directory", "field-label"), False, False, 0)
+        area.pack_start(output_entry, False, False, 0)
+
+        detail = label("The editable .ieproj and source resources remain unchanged.", "muted")
+        detail.set_line_wrap(True)
+        area.pack_start(detail, False, False, 0)
+
+        def choose_folder(entry: Gtk.Entry, title: str) -> None:
+            chooser = Gtk.FileChooserDialog(
+                title=title, parent=self.window,
+                action=Gtk.FileChooserAction.SELECT_FOLDER,
+            )
+            chooser.add_buttons("Cancel", Gtk.ResponseType.CANCEL, "Select", Gtk.ResponseType.OK)
+            response = chooser.run()
+            filename = chooser.get_filename() if response == Gtk.ResponseType.OK else None
+            chooser.destroy()
+            if filename:
+                entry.set_text(filename)
+
+        browse_foundation = button("Browse Foundation…")
+        browse_foundation.connect(
+            "clicked",
+            lambda _button: choose_folder(foundation_entry, "Select RustMultiConsoleFoundation checkout"),
+        )
+        foundation_row.pack_end(browse_foundation, False, False, 0)
+
+        def target_changed(_combo: Gtk.ComboBoxText) -> None:
+            target = target_combo.get_active_id() or "pc-modern"
+            if self.project_path is not None:
+                output_entry.set_text(str(self.project_path.parent / "build" / "exports" / target))
+            if target == "atari-2600":
+                detail.set_text("Creates target-specific asset/resource diagnostics and bundles Atari variants. A TIA-aware ROM compiler is still pending.")
+            elif target == "nintendo-3ds":
+                detail.set_text("Requires cargo-3ds, nightly Rust and devkitARM. Builds .3dsx and stages project resources under romfs/.")
+            elif target == "web-wasm":
+                detail.set_text("Requires wasm32-unknown-unknown and a matching wasm-bindgen CLI. Foundation builds the Web directory and ZIP.")
+            else:
+                detail.set_text("Builds the native Rust executable with the Foundation SDL3 host and bundles project resources.")
+
+        target_combo.connect("changed", target_changed)
         dialog.show_all()
-        dialog.run()
+        response = dialog.run()
+        target = target_combo.get_active_id() or "pc-modern"
+        foundation_root = foundation_entry.get_text().strip()
+        output_dir = output_entry.get_text().strip()
         dialog.destroy()
 
-    def _show_exporter_unavailable(self, parent: Gtk.Dialog, exporter_name: str) -> None:
-        """Clearly mark the selected exporter as a not-yet-implemented feature."""
-        parent.destroy()
-        notice = Gtk.MessageDialog(
-            self.window,
-            Gtk.DialogFlags.MODAL,
-            Gtk.MessageType.INFO,
-            Gtk.ButtonsType.OK,
-            "%s",
-            f"{exporter_name} exporter is not implemented yet.",
+        if response != Gtk.ResponseType.APPLY:
+            return
+        if self.project_path is None:
+            self._show_error("Save the project first", "Export requires a saved native project.ieproj file.")
+            return
+        if not output_dir:
+            self._show_error("Choose an output directory", "The export destination cannot be empty.")
+            return
+
+        try:
+            report = export_project(self.project_path, target, output_dir, foundation_root)
+        except (ExportError, OSError, ValueError) as error:
+            self._show_error("Export failed", str(error))
+            self.status_label.set_text("Export failed")
+            return
+
+        artifacts = "\n".join(report.get("artifacts", [])) or "(no artifacts)"
+        warnings = "\n".join(report.get("warnings", []))
+        message = (
+            f"Target: {target}\nStatus: {report.get('status')}\n\n"
+            f"Artifacts:\n{artifacts}"
         )
-        notice.format_secondary_text("This is an interface mockup only. No files have been exported.")
+        if warnings:
+            message += "\n\nWarnings:\n" + warnings
+        notice = Gtk.MessageDialog(
+            self.window, Gtk.DialogFlags.MODAL,
+            Gtk.MessageType.INFO, Gtk.ButtonsType.OK, "%s", message,
+        )
         notice.run()
         notice.destroy()
+        self.status_label.set_text(f"Export {report.get('status')}: {target}")
 
     def _connect_navigation(self) -> None:
         mapping = {"nav_events": "events", "nav_layouts": "layouts", "nav_objects": "objects", "nav_assets": "assets", "nav_platforms": "platforms"}
@@ -496,13 +567,16 @@ class ImpossibleWindow:
             panel.pack_start(label("Variants: " + variants, "muted"), False, False, 0)
             if asset.notes:
                 panel.pack_start(label(asset.notes, "muted"), False, False, 0)
+            edit_variants = button("Edit target variants", "secondary-action")
+            edit_variants.connect("clicked", self._open_asset_variants, asset.id)
+            panel.pack_start(edit_variants, False, False, 0)
             self.assets_list.pack_start(panel, False, False, 0)
         self.assets_list.show_all()
 
     def _build_platforms_page(self) -> Gtk.Widget:
         page, content = self._page_shell(
             "Platform Variants",
-            "Author once; resolve platform-specific sprites, meshes and object properties at build time.",
+            "Adapt sprites, music and other logical assets per target without duplicating the object or Event Sheet logic.",
         )
         profiles = Gtk.FlowBox()
         profiles.set_selection_mode(Gtk.SelectionMode.NONE)
@@ -541,9 +615,10 @@ class ImpossibleWindow:
             self.asset_combo.append(asset.id, asset.name)
         if self.project.assets:
             self.asset_combo.set_active(0)
-        left.pack_start(label("Logical asset", "field-label"), False, False, 0)
+        left.pack_start(label("Logical sprite / music asset", "field-label"), False, False, 0)
         left.pack_start(self.asset_combo, False, False, 0)
-        left.pack_start(label("Variant source path", "field-label"), False, False, 0)
+        self.variant_source_label = label("Variant source path", "field-label")
+        left.pack_start(self.variant_source_label, False, False, 0)
         self.variant_entry = Gtk.Entry()
         left.pack_start(self.variant_entry, False, False, 0)
         save_asset = button("Save asset variant", "primary-action")
@@ -590,6 +665,13 @@ class ImpossibleWindow:
         self._load_asset_variant()
         self._load_object_override()
 
+    def _open_asset_variants(self, _button: Gtk.Button, asset_id: str) -> None:
+        """Jump from a sprite/music card to its shared target-variant editor."""
+        self.show_page("platforms")
+        if hasattr(self, "asset_combo"):
+            self.asset_combo.set_active_id(asset_id)
+        self.status_label.set_text("Editing target variant: " + asset_id)
+
     def _selected_asset(self):
         asset_id = self.asset_combo.get_active_id() if hasattr(self, "asset_combo") else None
         return next((item for item in self.project.assets if item.id == asset_id), None)
@@ -608,8 +690,11 @@ class ImpossibleWindow:
         value = asset.variants.get(self.selected_target, "")
         self.variant_entry.set_text(value)
         profile = PROFILE_BY_ID[self.selected_target]
+        kind_name = "Music" if asset.kind.casefold() == "music" else "Sprite" if asset.kind.casefold() in ("sprite", "image") else asset.kind.title()
+        if hasattr(self, "variant_source_label"):
+            self.variant_source_label.set_text(f"{kind_name} variant source path")
         detail = "Explicit variant → " + value if value else "Fallback → " + asset.source_for(self.selected_target)
-        self.variant_hint.set_text(profile.name + ": " + detail)
+        self.variant_hint.set_text(f"{kind_name} · {profile.name}: {detail}")
 
     def on_save_asset_variant(self, _button: Gtk.Button) -> None:
         asset = self._selected_asset()

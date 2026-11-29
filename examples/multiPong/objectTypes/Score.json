@@ -1,0 +1,23 @@
+{
+  "format": "impossible.object-type",
+  "version": 1,
+  "id": "Score",
+  "plugin": "plugin.text",
+  "properties": {
+    "alignment": "center",
+    "font": "builtin-3x5",
+    "targetScore": 10
+  },
+  "behaviors": [],
+  "platformOverrides": {
+    "atari-2600": {
+      "rendererRole": "tia-bitmap-font"
+    },
+    "nes": {
+      "rendererRole": "background-tile-font"
+    },
+    "commodore-64": {
+      "rendererRole": "character-screen"
+    }
+  }
+}

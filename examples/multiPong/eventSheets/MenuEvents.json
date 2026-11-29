@@ -1,0 +1,216 @@
+{
+  "format": "impossible.event-sheet",
+  "version": 1,
+  "execution": {
+    "tick": "source_frame",
+    "delta_seconds": "source_dt",
+    "event_order": "source_tree",
+    "action_order": "declaration"
+  },
+  "events": [
+    {
+      "id": "menu-init",
+      "name": "Initialize menu",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/MenuEvents.json",
+        "event_sid": "menu-init",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "on_layout_start"
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "scene",
+          "value": {
+            "const": "menu"
+          }
+        },
+        {
+          "kind": "set",
+          "target": "menu.selection",
+          "value": {
+            "const": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu-single",
+      "name": "Start single player",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/MenuEvents.json",
+        "event_sid": "menu-single",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "eq",
+          "left": {
+            "ref": "input.confirm.pressed"
+          },
+          "right": {
+            "const": true
+          }
+        },
+        {
+          "kind": "compare",
+          "op": "eq",
+          "left": {
+            "ref": "menu.selection"
+          },
+          "right": {
+            "const": 0
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "match.mode",
+          "value": {
+            "const": "single-player"
+          }
+        },
+        {
+          "kind": "set",
+          "target": "match.score.player1",
+          "value": {
+            "const": 0
+          }
+        },
+        {
+          "kind": "set",
+          "target": "match.score.player2",
+          "value": {
+            "const": 0
+          }
+        },
+        {
+          "kind": "set",
+          "target": "scene",
+          "value": {
+            "const": "game"
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu-two",
+      "name": "Start two players",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/MenuEvents.json",
+        "event_sid": "menu-two",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "eq",
+          "left": {
+            "ref": "input.confirm.pressed"
+          },
+          "right": {
+            "const": true
+          }
+        },
+        {
+          "kind": "compare",
+          "op": "eq",
+          "left": {
+            "ref": "menu.selection"
+          },
+          "right": {
+            "const": 1
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "match.mode",
+          "value": {
+            "const": "two-players"
+          }
+        },
+        {
+          "kind": "set",
+          "target": "match.score.player1",
+          "value": {
+            "const": 0
+          }
+        },
+        {
+          "kind": "set",
+          "target": "match.score.player2",
+          "value": {
+            "const": 0
+          }
+        },
+        {
+          "kind": "set",
+          "target": "scene",
+          "value": {
+            "const": "game"
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu-help",
+      "name": "Open how to play",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/MenuEvents.json",
+        "event_sid": "menu-help",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "eq",
+          "left": {
+            "ref": "input.confirm.pressed"
+          },
+          "right": {
+            "const": true
+          }
+        },
+        {
+          "kind": "compare",
+          "op": "eq",
+          "left": {
+            "ref": "menu.selection"
+          },
+          "right": {
+            "const": 2
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "scene",
+          "value": {
+            "const": "how-to-play"
+          }
+        }
+      ]
+    }
+  ]
+}

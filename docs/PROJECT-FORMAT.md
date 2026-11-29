@@ -263,3 +263,34 @@ Before declaring a project format version stable, keep fixtures that exercise:
 - schema migration from older `projectFormatVersion` values.
 
 For every fixture, record source hashes, parsed feature inventory, validation diagnostics, unsupported nodes, round-trip differences and expected semantic behavior. A successful JSON parse alone is not evidence of project compatibility.
+
+##🌈 ImpossibleEngine editor model extension
+
+The native project index may include a versioned `editorModel` extension. This lets the Python/GTK authoring model round-trip logical resources that are represented by separate files in the project package, without replacing the canonical index or forcing the editor to infer runtime semantics from arbitrary JSON documents.
+
+The extension currently has this shape:
+
+```json
+{
+  "editorModel": {
+    "schemaVersion": 1,
+    "event_sheets": [],
+    "assets": [],
+    "objects": [],
+    "layouts": [],
+    "metadata": {}
+  }
+}
+```
+
+- `schemaVersion` is required when `editorModel` is present and must be supported by the reader.
+- `event_sheets`, `assets`, `objects` and `layouts` are the current typed editor collections. They preserve stable IDs, source paths, target variants, object overrides and placed-instance references.
+- `metadata` is project/tooling provenance and must not silently become gameplay logic.
+- `activePlatform` records the editor's current target selection; it does not erase other target variants.
+- Unknown top-level index fields remain preserved by the loss-aware project model.
+
+The project index remains authoritative for which external object-type, layout and Event Sheet resource files belong to the package. The typed editor model is the toolkit-independent editing projection used by the current editor/CLI. Where both representations exist, importers should preserve both; a compiler must identify which representation it consumes and validate that the corresponding source files are present.
+
+Native `.ieproj` save/load round-trips the editor model under this extension rather than dropping it. Music files indexed through `rootFileFolders.music` are imported into the logical asset collection as `kind: music` assets, including nested folders. This allows the same platform-variant editor to assign a modern audio source and separate chip-native or tracker sources for legacy targets. It does not imply lossless automated audio conversion.
+
+The multiPong fixture in `examples/multiPong/project.ieproj` is the first concrete consumer. Its Event Sheet resources are typed declarative source documents; the first Foundation runtime consumes the shared game contract through Rust rather than claiming a general-purpose Event Sheet transpiler is complete.

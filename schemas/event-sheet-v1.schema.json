@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ImpossibleEngine Typed Event Sheet v1",
-  "description": "Proposed typed Event Sheet format. Compiler and scheduling semantics are specified in docs/EVENT-SHEETS-JSON-TO-RUST.md.",
+  "description": "Declarative, backend-neutral Event Sheet nodes. The compiler lowers supported operations to consumer-owned Rust.",
   "type": "object",
   "additionalProperties": false,
   "required": ["format", "version", "execution", "events"],
@@ -9,10 +9,7 @@
     "format": { "const": "impossible.event-sheet" },
     "version": { "const": 1 },
     "execution": { "$ref": "#/$defs/execution" },
-    "events": {
-      "type": "array",
-      "items": { "$ref": "#/$defs/event" }
-    }
+    "events": { "type": "array", "items": { "$ref": "#/$defs/event" } }
   },
   "$defs": {
     "execution": {
@@ -42,40 +39,61 @@
     "event": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name", "source", "trigger", "actions"],
+      "required": ["id", "name", "trigger", "actions"],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
         "name": { "type": "string", "minLength": 1 },
         "enabled": { "type": "boolean", "default": true },
         "source": { "$ref": "#/$defs/source" },
         "trigger": { "$ref": "#/$defs/trigger" },
-        "conditions": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/condition" }
-        },
-        "actions": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/action" }
-        },
-        "subevents": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/event" }
-        }
+        "conditions": { "type": "array", "items": { "$ref": "#/$defs/condition" } },
+        "actions": { "type": "array", "items": { "$ref": "#/$defs/action" } },
+        "subevents": { "type": "array", "items": { "$ref": "#/$defs/event" } }
       }
     },
     "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": { "kind": { "enum": ["on_layout_start", "every_tick"] } }
+    },
+    "expression": {
       "oneOf": [
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["kind"],
-          "properties": { "kind": { "const": "on_layout_start" } }
+          "required": ["const"],
+          "properties": { "const": { "type": ["string", "number", "boolean", "null"] } }
         },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["kind"],
-          "properties": { "kind": { "const": "every_tick" } }
+          "required": ["ref"],
+          "properties": { "ref": { "type": "string", "minLength": 1 } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["add"],
+          "properties": { "add": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/expression" } } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sub"],
+          "properties": { "sub": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/expression" } } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mul"],
+          "properties": { "mul": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/expression" } } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["div"],
+          "properties": { "div": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/expression" } } }
         }
       ]
     },
@@ -100,48 +118,23 @@
             "kind": { "const": "not" },
             "condition": { "$ref": "#/$defs/condition" }
           }
-        }
-      ]
-    },
-    "expression": {
-      "oneOf": [
+        },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["const"],
+          "required": ["kind", "conditions"],
           "properties": {
-            "const": { "type": ["string", "number", "boolean", "null"] }
+            "kind": { "const": "all" },
+            "conditions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } }
           }
         },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["ref"],
-          "properties": { "ref": { "type": "string", "minLength": 1 } }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["sub"],
+          "required": ["kind", "conditions"],
           "properties": {
-            "sub": {
-              "type": "array",
-              "minItems": 2,
-              "maxItems": 2,
-              "items": { "$ref": "#/$defs/expression" }
-            }
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["mul"],
-          "properties": {
-            "mul": {
-              "type": "array",
-              "minItems": 2,
-              "items": { "$ref": "#/$defs/expression" }
-            }
+            "kind": { "const": "any" },
+            "conditions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } }
           }
         }
       ]
@@ -163,9 +156,30 @@
           "additionalProperties": false,
           "required": ["kind", "target", "value"],
           "properties": {
+            "kind": { "const": "add" },
+            "target": { "type": "string", "minLength": 1 },
+            "value": { "$ref": "#/$defs/expression" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "target", "value"],
+          "properties": {
             "kind": { "const": "set_x" },
             "target": { "type": "string", "minLength": 1 },
             "value": { "$ref": "#/$defs/expression" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "target", "value", "max_delta"],
+          "properties": {
+            "kind": { "const": "approach" },
+            "target": { "type": "string", "minLength": 1 },
+            "value": { "$ref": "#/$defs/expression" },
+            "max_delta": { "$ref": "#/$defs/expression" }
           }
         },
         {
@@ -177,6 +191,16 @@
             "target": { "type": "string", "minLength": 1 },
             "animation": { "type": "string", "minLength": 1 },
             "from_frame": { "type": "integer", "minimum": 0 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": { "const": "beep" },
+            "frequency_hz": { "$ref": "#/$defs/expression" },
+            "duration_ms": { "$ref": "#/$defs/expression" }
           }
         }
       ]

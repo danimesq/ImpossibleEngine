@@ -1,0 +1,68 @@
+{
+  "format": "impossible.layout",
+  "version": 1,
+  "id": "Game",
+  "eventSheet": "GameEvents",
+  "width": 400,
+  "height": 240,
+  "layers": [
+    {
+      "id": "background",
+      "name": "Background",
+      "instances": [
+        {
+          "uid": 3001,
+          "object": "Court",
+          "x": 0,
+          "y": 0,
+          "width": 400,
+          "height": 240
+        }
+      ]
+    },
+    {
+      "id": "paddles",
+      "name": "Paddles",
+      "instances": [
+        {
+          "uid": 3002,
+          "object": "Paddle",
+          "name": "PlayerOne",
+          "x": 22,
+          "y": 99
+        },
+        {
+          "uid": 3003,
+          "object": "Paddle",
+          "name": "PlayerTwo",
+          "x": 370,
+          "y": 99
+        }
+      ]
+    },
+    {
+      "id": "ball",
+      "name": "Ball",
+      "instances": [
+        {
+          "uid": 3004,
+          "object": "Ball",
+          "x": 197,
+          "y": 117
+        }
+      ]
+    },
+    {
+      "id": "hud",
+      "name": "HUD",
+      "instances": [
+        {
+          "uid": 3005,
+          "object": "Score",
+          "x": 170,
+          "y": 18
+        }
+      ]
+    }
+  ]
+}

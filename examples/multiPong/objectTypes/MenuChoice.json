@@ -1,0 +1,12 @@
+{
+  "format": "impossible.object-type",
+  "version": 1,
+  "id": "MenuChoice",
+  "plugin": "plugin.text",
+  "properties": {
+    "font": "builtin-3x5",
+    "focusable": true
+  },
+  "behaviors": [],
+  "platformOverrides": {}
+}

@@ -77,12 +77,14 @@ TABS = [
 ]
 
 EXPORTERS = [
-    {"id": "desktop-x64", "name": "Desktop x64", "icon": "computer-symbolic",
-     "description": "Native desktop application for 64-bit x86 systems."},
-    {"id": "web", "name": "Web", "icon": "applications-internet-symbolic",
-     "description": "Browser build for modern web platforms."},
+    {"id": "pc-modern", "name": "Native · Rust / SDL3", "icon": "computer-symbolic",
+     "description": "Build the multiPong Rust executable and bundle its editable project resources."},
+    {"id": "web-wasm", "name": "WebAssembly", "icon": "applications-internet-symbolic",
+     "description": "Build and publish the Foundation Canvas 2D / WebAudio package."},
     {"id": "nintendo-3ds", "name": "Nintendo 3DS", "icon": "applications-games-symbolic",
-     "description": "Homebrew package for Nintendo 3DS hardware."},
+     "description": "Build the Rust3DS .3dsx and stage the game's RomFS resources."},
+    {"id": "atari-2600", "name": "Atari 2600 · preflight", "icon": "applications-games-symbolic",
+     "description": "Validate TIA asset variants and generate a preflight report; ROM code generation is pending."},
 ]
 
 

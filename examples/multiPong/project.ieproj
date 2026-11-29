@@ -1,0 +1,697 @@
+{
+  "format": "impossible-engine-project",
+  "projectFormatVersion": 1,
+  "savedWithRelease": "0.1.0",
+  "name": "multiPong",
+  "runtime": "generated-rust-consumer",
+  "useWorker": false,
+  "bundleAddons": true,
+  "viewport": {
+    "width": 400,
+    "height": 240,
+    "orientation": "landscape",
+    "scaling": "letterbox",
+    "pixelRounding": "integer"
+  },
+  "activePlatform": "pc-modern",
+  "uniqueId": "iegame-multipong-20261129",
+  "usedAddons": [
+    {
+      "type": "plugin",
+      "id": "plugin.sprite",
+      "name": "Sprite",
+      "author": "ImpossibleEngine",
+      "bundled": true
+    },
+    {
+      "type": "plugin",
+      "id": "plugin.keyboard",
+      "name": "Keyboard",
+      "author": "ImpossibleEngine",
+      "bundled": true
+    },
+    {
+      "type": "plugin",
+      "id": "plugin.text",
+      "name": "Text",
+      "author": "ImpossibleEngine",
+      "bundled": true
+    },
+    {
+      "type": "plugin",
+      "id": "plugin.audio",
+      "name": "Audio",
+      "author": "ImpossibleEngine",
+      "bundled": true
+    },
+    {
+      "type": "plugin",
+      "id": "plugin.layout-transition",
+      "name": "Layout transition",
+      "author": "ImpossibleEngine",
+      "bundled": true
+    },
+    {
+      "type": "behavior",
+      "id": "behavior.eight-direction",
+      "name": "Eight Direction",
+      "author": "ImpossibleEngine",
+      "bundled": true
+    },
+    {
+      "type": "behavior",
+      "id": "behavior.solid",
+      "name": "Solid",
+      "author": "ImpossibleEngine",
+      "bundled": true
+    }
+  ],
+  "objectTypes": {
+    "items": [
+      "Ball",
+      "Court",
+      "Paddle",
+      "Score",
+      "MenuChoice"
+    ],
+    "subfolders": []
+  },
+  "layouts": {
+    "items": [
+      "Menu",
+      "HowToPlay",
+      "Game"
+    ],
+    "subfolders": []
+  },
+  "eventSheets": {
+    "items": [
+      "MenuEvents",
+      "HowToPlayEvents",
+      "GameEvents"
+    ],
+    "subfolders": []
+  },
+  "rootFileFolders": {
+    "script": {
+      "items": [],
+      "subfolders": []
+    },
+    "sound": {
+      "items": [],
+      "subfolders": []
+    },
+    "music": {
+      "items": [],
+      "subfolders": []
+    },
+    "video": {
+      "items": [],
+      "subfolders": []
+    },
+    "font": {
+      "items": [],
+      "subfolders": []
+    },
+    "icon": {
+      "items": [],
+      "subfolders": []
+    },
+    "file": {
+      "items": [],
+      "subfolders": []
+    }
+  },
+  "timelines": {
+    "items": [],
+    "subfolders": []
+  },
+  "flowcharts": {
+    "items": [],
+    "subfolders": []
+  },
+  "3dmodels": {
+    "items": [],
+    "subfolders": []
+  },
+  "palettes": {
+    "items": [],
+    "subfolders": []
+  },
+  "tilemapBrushes": {
+    "items": [],
+    "subfolders": []
+  },
+  "editorModel": {
+    "schemaVersion": 1,
+    "metadata": {
+      "gameId": "multipong",
+      "referenceSources": [
+        "https://github.com/gustadimas/2023-pong-em-tres-ferramentas",
+        "https://github.com/danimesq/RustMultiConsoleFoundation"
+      ],
+      "note": "Original ImpossibleEngine project data. Rust gameplay code is generated from typed declarative resources; RustMultiConsoleFoundation supplies only reusable platform runtime and packaging.",
+      "music": "none",
+      "targetBackends": {
+        "pc-modern": "generated Rust consumer + Foundation Native SDL3 host",
+        "web-wasm": "same generated Rust consumer + Foundation Web Canvas/WebAudio host",
+        "nintendo-3ds": "same generated Rust consumer + Foundation Horizon dual-display host",
+        "atari-2600": "planned ImpossibleEngine TIA-aware ROM compiler",
+        "nes": "planned ImpossibleEngine NES PPU/APU compiler",
+        "commodore-64": "planned ImpossibleEngine VIC-II/SID compiler"
+      }
+    },
+    "assets": [
+      {
+        "id": "asset-court",
+        "name": "Court · vector",
+        "kind": "sprite",
+        "source": "images/field.svg",
+        "variants": {
+          "atari-2600": "images/field-atari-2600.svg",
+          "nes": "images/field-nes.svg",
+          "commodore-64": "images/field-c64.svg"
+        },
+        "notes": "Logical court; legacy variants intentionally use a small flat palette and no gradients."
+      },
+      {
+        "id": "asset-paddle",
+        "name": "Paddle · vector",
+        "kind": "sprite",
+        "source": "images/paddle.svg",
+        "variants": {
+          "atari-2600": "images/paddle-atari-2600.svg",
+          "nes": "images/paddle-nes.svg",
+          "commodore-64": "images/paddle-c64.svg"
+        },
+        "notes": "One logical paddle art asset with explicit target simplifications."
+      },
+      {
+        "id": "asset-ball",
+        "name": "Ball · vector",
+        "kind": "sprite",
+        "source": "images/ball.svg",
+        "variants": {
+          "atari-2600": "images/ball-atari-2600.svg",
+          "nes": "images/ball-nes.svg",
+          "commodore-64": "images/ball-c64.svg"
+        },
+        "notes": "Ball is a single-frame vector source; target profiles choose compact native representations."
+      },
+      {
+        "id": "asset-logo",
+        "name": "multiPong mark",
+        "kind": "sprite",
+        "source": "images/multipong-mark.svg",
+        "variants": {},
+        "notes": "Project mark; text is rendered from vector primitives."
+      }
+    ],
+    "objects": [
+      {
+        "id": "object-court",
+        "name": "Court",
+        "asset_id": "asset-court",
+        "base_properties": {
+          "x": 5,
+          "y": 5,
+          "width": 390,
+          "height": 230,
+          "layer": "background",
+          "collision": "none"
+        },
+        "platform_overrides": {
+          "atari-2600": {
+            "renderRole": "playfield",
+            "palette": "tia-2-color",
+            "scanlineKernel": "generated"
+          },
+          "nes": {
+            "renderRole": "background-tilemap",
+            "tileSize": 8,
+            "palette": "nes-subpalette"
+          },
+          "commodore-64": {
+            "renderRole": "character-or-bitmap-background",
+            "palette": "vic-ii"
+          }
+        }
+      },
+      {
+        "id": "object-paddle-one",
+        "name": "Player One",
+        "asset_id": "asset-paddle",
+        "base_properties": {
+          "x": 22,
+          "y": 99,
+          "width": 8,
+          "height": 42,
+          "controls": "player-one",
+          "collision": "aabb"
+        },
+        "platform_overrides": {
+          "atari-2600": {
+            "renderRole": "tia-player-0",
+            "width": 8,
+            "height": 16,
+            "verticalMultiplexing": "compiler-managed"
+          },
+          "nes": {
+            "renderRole": "oam-sprite",
+            "width": 8,
+            "height": 16
+          },
+          "commodore-64": {
+            "renderRole": "vic-ii-sprite",
+            "multicolor": false
+          }
+        }
+      },
+      {
+        "id": "object-paddle-two",
+        "name": "Player Two / CPU",
+        "asset_id": "asset-paddle",
+        "base_properties": {
+          "x": 370,
+          "y": 99,
+          "width": 8,
+          "height": 42,
+          "controls": "player-two-or-ai",
+          "collision": "aabb"
+        },
+        "platform_overrides": {
+          "atari-2600": {
+            "renderRole": "tia-player-1",
+            "width": 8,
+            "height": 16,
+            "verticalMultiplexing": "compiler-managed"
+          },
+          "nes": {
+            "renderRole": "oam-sprite",
+            "width": 8,
+            "height": 16
+          },
+          "commodore-64": {
+            "renderRole": "vic-ii-sprite",
+            "multicolor": false
+          }
+        }
+      },
+      {
+        "id": "object-ball",
+        "name": "Ball",
+        "asset_id": "asset-ball",
+        "base_properties": {
+          "x": 197,
+          "y": 117,
+          "width": 6,
+          "height": 6,
+          "collision": "circle",
+          "speed": 150
+        },
+        "platform_overrides": {
+          "atari-2600": {
+            "renderRole": "tia-ball",
+            "size": 1,
+            "scanlineSchedule": "compiler-managed"
+          },
+          "nes": {
+            "renderRole": "oam-sprite",
+            "width": 8,
+            "height": 8
+          },
+          "commodore-64": {
+            "renderRole": "vic-ii-sprite",
+            "width": 8,
+            "height": 8
+          }
+        }
+      },
+      {
+        "id": "object-score",
+        "name": "Scoreboard",
+        "asset_id": "asset-logo",
+        "base_properties": {
+          "targetScore": 10,
+          "font": "builtin-3x5",
+          "music": false
+        },
+        "platform_overrides": {
+          "atari-2600": {
+            "font": "tia-bitmap-3x5",
+            "position": "vblank-kernel"
+          },
+          "nes": {
+            "font": "background-tiles"
+          },
+          "commodore-64": {
+            "font": "screen-character-set"
+          }
+        }
+      }
+    ],
+    "event_sheets": [
+      {
+        "id": "sheet-menu",
+        "name": "Menu",
+        "source_path": "eventSheets/MenuEvents.json",
+        "events": [
+          {
+            "id": "menu-init",
+            "name": "Initialize menu",
+            "conditions": [
+              "On layout start"
+            ],
+            "actions": [
+              "Set scene = menu",
+              "Select first menu item"
+            ],
+            "source_id": "menu-init",
+            "source_order": 0
+          },
+          {
+            "id": "menu-select-solo",
+            "name": "Start single-player game",
+            "conditions": [
+              "Confirm pressed",
+              "Selected item = single-player"
+            ],
+            "actions": [
+              "Set mode = single-player",
+              "Reset scores",
+              "Go to Game"
+            ],
+            "source_id": "menu-solo",
+            "source_order": 1
+          },
+          {
+            "id": "menu-select-duo",
+            "name": "Start two-player game",
+            "conditions": [
+              "Confirm pressed",
+              "Selected item = two-players"
+            ],
+            "actions": [
+              "Set mode = two-players",
+              "Reset scores",
+              "Go to Game"
+            ],
+            "source_id": "menu-duo",
+            "source_order": 2
+          },
+          {
+            "id": "menu-help",
+            "name": "Open instructions",
+            "conditions": [
+              "Confirm pressed",
+              "Selected item = how-to-play"
+            ],
+            "actions": [
+              "Go to HowToPlay"
+            ],
+            "source_id": "menu-help",
+            "source_order": 3
+          }
+        ]
+      },
+      {
+        "id": "sheet-how-to-play",
+        "name": "How To Play",
+        "source_path": "eventSheets/HowToPlayEvents.json",
+        "events": [
+          {
+            "id": "help-init",
+            "name": "Initialize instructions",
+            "conditions": [
+              "On layout start"
+            ],
+            "actions": [
+              "Show controls for Player One and Player Two"
+            ],
+            "source_id": "help-init",
+            "source_order": 0
+          },
+          {
+            "id": "help-return",
+            "name": "Return to menu",
+            "conditions": [
+              "Confirm pressed OR Cancel pressed"
+            ],
+            "actions": [
+              "Go to Menu"
+            ],
+            "source_id": "help-return",
+            "source_order": 1
+          }
+        ]
+      },
+      {
+        "id": "sheet-game",
+        "name": "Game",
+        "source_path": "eventSheets/GameEvents.json",
+        "events": [
+          {
+            "id": "game-init",
+            "name": "Initialize match",
+            "conditions": [
+              "On layout start"
+            ],
+            "actions": [
+              "Reset fixed-step clock",
+              "Reset paddles",
+              "Serve ball",
+              "Set scores to zero"
+            ],
+            "source_id": "game-init",
+            "source_order": 0
+          },
+          {
+            "id": "game-p1",
+            "name": "Player One movement",
+            "conditions": [
+              "Every fixed tick",
+              "Player One directional input"
+            ],
+            "actions": [
+              "Move Player One paddle",
+              "Clamp to court bounds"
+            ],
+            "source_id": "game-p1",
+            "source_order": 1
+          },
+          {
+            "id": "game-p2",
+            "name": "Player Two or CPU movement",
+            "conditions": [
+              "Every fixed tick",
+              "Two-player mode OR single-player mode"
+            ],
+            "actions": [
+              "Read Player Two input OR run bounded CPU tracking",
+              "Clamp to court bounds"
+            ],
+            "source_id": "game-p2",
+            "source_order": 2
+          },
+          {
+            "id": "game-ball",
+            "name": "Ball physics",
+            "conditions": [
+              "Every fixed tick"
+            ],
+            "actions": [
+              "Integrate ball position",
+              "Bounce at top and bottom court bounds"
+            ],
+            "source_id": "game-ball",
+            "source_order": 3
+          },
+          {
+            "id": "game-paddle-collision",
+            "name": "Paddle collision",
+            "conditions": [
+              "Ball overlaps a paddle while moving toward it"
+            ],
+            "actions": [
+              "Reflect horizontal velocity",
+              "Adjust vertical velocity by impact position",
+              "Emit bounce audio cue"
+            ],
+            "source_id": "game-paddle-collision",
+            "source_order": 4
+          },
+          {
+            "id": "game-score",
+            "name": "Score point",
+            "conditions": [
+              "Ball crosses a goal boundary"
+            ],
+            "actions": [
+              "Increment opposing score",
+              "Reset ball and serve",
+              "Emit score audio cue"
+            ],
+            "source_id": "game-score",
+            "source_order": 5
+          },
+          {
+            "id": "game-win",
+            "name": "Win condition",
+            "conditions": [
+              "Either score reaches 10"
+            ],
+            "actions": [
+              "Set winning player",
+              "Go to GameOver presentation"
+            ],
+            "source_id": "game-win",
+            "source_order": 6
+          }
+        ]
+      }
+    ],
+    "layouts": [
+      {
+        "id": "layout-menu",
+        "name": "Menu",
+        "event_sheet_id": "sheet-menu",
+        "instances": [
+          {
+            "id": "menu-court",
+            "object_id": "object-court",
+            "source_uid": 1001,
+            "position": [
+              0,
+              0
+            ],
+            "size": [
+              400,
+              240
+            ]
+          },
+          {
+            "id": "menu-logo",
+            "object_id": "object-score",
+            "source_uid": 1002,
+            "position": [
+              118,
+              36
+            ],
+            "size": [
+              164,
+              28
+            ]
+          }
+        ],
+        "properties": {
+          "width": 400,
+          "height": 240,
+          "background": "#0e2b25"
+        }
+      },
+      {
+        "id": "layout-how-to-play",
+        "name": "HowToPlay",
+        "event_sheet_id": "sheet-how-to-play",
+        "instances": [
+          {
+            "id": "help-court",
+            "object_id": "object-court",
+            "source_uid": 2001,
+            "position": [
+              0,
+              0
+            ],
+            "size": [
+              400,
+              240
+            ]
+          }
+        ],
+        "properties": {
+          "width": 400,
+          "height": 240,
+          "background": "#0e2b25"
+        }
+      },
+      {
+        "id": "layout-game",
+        "name": "Game",
+        "event_sheet_id": "sheet-game",
+        "instances": [
+          {
+            "id": "game-court",
+            "object_id": "object-court",
+            "source_uid": 3001,
+            "position": [
+              0,
+              0
+            ],
+            "size": [
+              400,
+              240
+            ]
+          },
+          {
+            "id": "game-p1",
+            "object_id": "object-paddle-one",
+            "source_uid": 3002,
+            "position": [
+              22,
+              99
+            ],
+            "size": [
+              8,
+              42
+            ]
+          },
+          {
+            "id": "game-p2",
+            "object_id": "object-paddle-two",
+            "source_uid": 3003,
+            "position": [
+              370,
+              99
+            ],
+            "size": [
+              8,
+              42
+            ]
+          },
+          {
+            "id": "game-ball",
+            "object_id": "object-ball",
+            "source_uid": 3004,
+            "position": [
+              197,
+              117
+            ],
+            "size": [
+              6,
+              6
+            ]
+          },
+          {
+            "id": "game-score",
+            "object_id": "object-score",
+            "source_uid": 3005,
+            "position": [
+              170,
+              18
+            ],
+            "size": [
+              60,
+              24
+            ]
+          }
+        ],
+        "properties": {
+          "width": 400,
+          "height": 240,
+          "background": "#0e2b25",
+          "targetScore": 10
+        }
+      }
+    ]
+  }
+}

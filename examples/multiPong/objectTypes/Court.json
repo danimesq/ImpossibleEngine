@@ -1,0 +1,38 @@
+{
+  "format": "impossible.object-type",
+  "version": 1,
+  "id": "Court",
+  "plugin": "plugin.sprite",
+  "assetId": "asset-court",
+  "properties": {
+    "width": 400,
+    "height": 240,
+    "collision": {
+      "shape": "none"
+    }
+  },
+  "behaviors": [],
+  "animations": {
+    "Default": {
+      "frames": [
+        "images/field.svg"
+      ],
+      "loop": false,
+      "durationMs": 0
+    }
+  },
+  "platformOverrides": {
+    "atari-2600": {
+      "rendererRole": "tia-playfield",
+      "assetVariant": "images/field-atari-2600.svg"
+    },
+    "nes": {
+      "rendererRole": "ppu-background",
+      "assetVariant": "images/field-nes.svg"
+    },
+    "commodore-64": {
+      "rendererRole": "vic-ii-background",
+      "assetVariant": "images/field-c64.svg"
+    }
+  }
+}

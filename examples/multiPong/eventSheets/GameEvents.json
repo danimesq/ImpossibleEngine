@@ -1,0 +1,924 @@
+{
+  "format": "impossible.event-sheet",
+  "version": 1,
+  "execution": {
+    "tick": "source_frame",
+    "delta_seconds": "source_dt",
+    "event_order": "source_tree",
+    "action_order": "declaration"
+  },
+  "events": [
+    {
+      "id": "game-init",
+      "name": "Initialize match",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/GameEvents.json",
+        "event_sid": "game-init",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "on_layout_start"
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "match.score.player1",
+          "value": {
+            "const": 0
+          }
+        },
+        {
+          "kind": "set",
+          "target": "match.score.player2",
+          "value": {
+            "const": 0
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.position.x",
+          "value": {
+            "const": 200
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.position.y",
+          "value": {
+            "const": 120
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.velocity.x",
+          "value": {
+            "const": 150
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.velocity.y",
+          "value": {
+            "const": 72
+          }
+        },
+        {
+          "kind": "set",
+          "target": "paddle.player1.y",
+          "value": {
+            "const": 99
+          }
+        },
+        {
+          "kind": "set",
+          "target": "paddle.player2.y",
+          "value": {
+            "const": 99
+          }
+        }
+      ]
+    },
+    {
+      "id": "p1-up",
+      "name": "Move player one up",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/GameEvents.json",
+        "event_sid": "p1-up",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "eq",
+          "left": {
+            "ref": "input.up.held"
+          },
+          "right": {
+            "const": true
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "paddle.player1.y",
+          "value": {
+            "sub": [
+              {
+                "ref": "paddle.player1.y"
+              },
+              {
+                "mul": [
+                  {
+                    "const": 180
+                  },
+                  {
+                    "ref": "frame.delta_seconds"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p1-down",
+      "name": "Move player one down",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/GameEvents.json",
+        "event_sid": "p1-down",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "eq",
+          "left": {
+            "ref": "input.down.held"
+          },
+          "right": {
+            "const": true
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "paddle.player1.y",
+          "value": {
+            "add": [
+              {
+                "ref": "paddle.player1.y"
+              },
+              {
+                "mul": [
+                  {
+                    "const": 180
+                  },
+                  {
+                    "ref": "frame.delta_seconds"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p2-up",
+      "name": "Move player two up",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/GameEvents.json",
+        "event_sid": "p2-up",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "eq",
+          "left": {
+            "ref": "match.mode"
+          },
+          "right": {
+            "const": "two-players"
+          }
+        },
+        {
+          "kind": "compare",
+          "op": "eq",
+          "left": {
+            "ref": "input.players[1].direction"
+          },
+          "right": {
+            "const": "Up"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "paddle.player2.y",
+          "value": {
+            "sub": [
+              {
+                "ref": "paddle.player2.y"
+              },
+              {
+                "mul": [
+                  {
+                    "const": 180
+                  },
+                  {
+                    "ref": "frame.delta_seconds"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p2-down",
+      "name": "Move player two down",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/GameEvents.json",
+        "event_sid": "p2-down",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "eq",
+          "left": {
+            "ref": "match.mode"
+          },
+          "right": {
+            "const": "two-players"
+          }
+        },
+        {
+          "kind": "compare",
+          "op": "eq",
+          "left": {
+            "ref": "input.players[1].direction"
+          },
+          "right": {
+            "const": "Down"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "paddle.player2.y",
+          "value": {
+            "add": [
+              {
+                "ref": "paddle.player2.y"
+              },
+              {
+                "mul": [
+                  {
+                    "const": 180
+                  },
+                  {
+                    "ref": "frame.delta_seconds"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cpu-paddle",
+      "name": "Bounded single-player paddle tracking",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/GameEvents.json",
+        "event_sid": "cpu-paddle",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "eq",
+          "left": {
+            "ref": "match.mode"
+          },
+          "right": {
+            "const": "single-player"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "approach",
+          "target": "paddle.player2.y",
+          "value": {
+            "ref": "ball.position.y"
+          },
+          "max_delta": {
+            "mul": [
+              {
+                "const": 155
+              },
+              {
+                "ref": "frame.delta_seconds"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ball-integrate",
+      "name": "Integrate ball position",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/GameEvents.json",
+        "event_sid": "ball-integrate",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "ball.position.x",
+          "value": {
+            "add": [
+              {
+                "ref": "ball.position.x"
+              },
+              {
+                "mul": [
+                  {
+                    "ref": "ball.velocity.x"
+                  },
+                  {
+                    "ref": "frame.delta_seconds"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.position.y",
+          "value": {
+            "add": [
+              {
+                "ref": "ball.position.y"
+              },
+              {
+                "mul": [
+                  {
+                    "ref": "ball.velocity.y"
+                  },
+                  {
+                    "ref": "frame.delta_seconds"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ball-top-bounce",
+      "name": "Bounce at top court edge",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/GameEvents.json",
+        "event_sid": "ball-top-bounce",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "lte",
+          "left": {
+            "ref": "ball.position.y"
+          },
+          "right": {
+            "const": 8
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "ball.position.y",
+          "value": {
+            "const": 8
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.velocity.y",
+          "value": {
+            "mul": [
+              {
+                "ref": "ball.velocity.y"
+              },
+              {
+                "const": -1
+              }
+            ]
+          }
+        },
+        {
+          "kind": "beep",
+          "frequency_hz": {
+            "const": 620
+          },
+          "duration_ms": {
+            "const": 35
+          }
+        }
+      ]
+    },
+    {
+      "id": "ball-bottom-bounce",
+      "name": "Bounce at bottom court edge",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/GameEvents.json",
+        "event_sid": "ball-bottom-bounce",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "gte",
+          "left": {
+            "ref": "ball.position.y"
+          },
+          "right": {
+            "const": 232
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "ball.position.y",
+          "value": {
+            "const": 232
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.velocity.y",
+          "value": {
+            "mul": [
+              {
+                "ref": "ball.velocity.y"
+              },
+              {
+                "const": -1
+              }
+            ]
+          }
+        },
+        {
+          "kind": "beep",
+          "frequency_hz": {
+            "const": 620
+          },
+          "duration_ms": {
+            "const": 35
+          }
+        }
+      ]
+    },
+    {
+      "id": "paddle-one-collision",
+      "name": "Collide with player one paddle",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/GameEvents.json",
+        "event_sid": "paddle-one-collision",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "lte",
+          "left": {
+            "ref": "ball.position.x"
+          },
+          "right": {
+            "const": 30
+          }
+        },
+        {
+          "kind": "compare",
+          "op": "lt",
+          "left": {
+            "ref": "ball.velocity.x"
+          },
+          "right": {
+            "const": 0
+          }
+        },
+        {
+          "kind": "compare",
+          "op": "gte",
+          "left": {
+            "ref": "ball.position.y"
+          },
+          "right": {
+            "ref": "paddle.player1.y"
+          }
+        },
+        {
+          "kind": "compare",
+          "op": "lte",
+          "left": {
+            "ref": "ball.position.y"
+          },
+          "right": {
+            "add": [
+              {
+                "ref": "paddle.player1.y"
+              },
+              {
+                "const": 42
+              }
+            ]
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "ball.position.x",
+          "value": {
+            "const": 30
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.velocity.x",
+          "value": {
+            "mul": [
+              {
+                "ref": "ball.velocity.x"
+              },
+              {
+                "const": -1
+              }
+            ]
+          }
+        },
+        {
+          "kind": "beep",
+          "frequency_hz": {
+            "const": 740
+          },
+          "duration_ms": {
+            "const": 35
+          }
+        }
+      ]
+    },
+    {
+      "id": "paddle-two-collision",
+      "name": "Collide with player two paddle",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/GameEvents.json",
+        "event_sid": "paddle-two-collision",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "gte",
+          "left": {
+            "ref": "ball.position.x"
+          },
+          "right": {
+            "const": 370
+          }
+        },
+        {
+          "kind": "compare",
+          "op": "gt",
+          "left": {
+            "ref": "ball.velocity.x"
+          },
+          "right": {
+            "const": 0
+          }
+        },
+        {
+          "kind": "compare",
+          "op": "gte",
+          "left": {
+            "ref": "ball.position.y"
+          },
+          "right": {
+            "ref": "paddle.player2.y"
+          }
+        },
+        {
+          "kind": "compare",
+          "op": "lte",
+          "left": {
+            "ref": "ball.position.y"
+          },
+          "right": {
+            "add": [
+              {
+                "ref": "paddle.player2.y"
+              },
+              {
+                "const": 42
+              }
+            ]
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "ball.position.x",
+          "value": {
+            "const": 370
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.velocity.x",
+          "value": {
+            "mul": [
+              {
+                "ref": "ball.velocity.x"
+              },
+              {
+                "const": -1
+              }
+            ]
+          }
+        },
+        {
+          "kind": "beep",
+          "frequency_hz": {
+            "const": 740
+          },
+          "duration_ms": {
+            "const": 35
+          }
+        }
+      ]
+    },
+    {
+      "id": "score-player-two",
+      "name": "Award point to player two",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/GameEvents.json",
+        "event_sid": "score-player-two",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "lte",
+          "left": {
+            "ref": "ball.position.x"
+          },
+          "right": {
+            "const": 0
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add",
+          "target": "match.score.player2",
+          "value": {
+            "const": 1
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.position.x",
+          "value": {
+            "const": 200
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.position.y",
+          "value": {
+            "const": 120
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.velocity.x",
+          "value": {
+            "const": 150
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.velocity.y",
+          "value": {
+            "const": 72
+          }
+        },
+        {
+          "kind": "beep",
+          "frequency_hz": {
+            "const": 520
+          },
+          "duration_ms": {
+            "const": 110
+          }
+        }
+      ]
+    },
+    {
+      "id": "score-player-one",
+      "name": "Award point to player one",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/GameEvents.json",
+        "event_sid": "score-player-one",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "gte",
+          "left": {
+            "ref": "ball.position.x"
+          },
+          "right": {
+            "const": 400
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "add",
+          "target": "match.score.player1",
+          "value": {
+            "const": 1
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.position.x",
+          "value": {
+            "const": 200
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.position.y",
+          "value": {
+            "const": 120
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.velocity.x",
+          "value": {
+            "const": -150
+          }
+        },
+        {
+          "kind": "set",
+          "target": "ball.velocity.y",
+          "value": {
+            "const": 72
+          }
+        },
+        {
+          "kind": "beep",
+          "frequency_hz": {
+            "const": 740
+          },
+          "duration_ms": {
+            "const": 110
+          }
+        }
+      ]
+    },
+    {
+      "id": "win-player-one",
+      "name": "Player one reaches ten points",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/GameEvents.json",
+        "event_sid": "win-player-one",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "gte",
+          "left": {
+            "ref": "match.score.player1"
+          },
+          "right": {
+            "const": 10
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "match.winner",
+          "value": {
+            "const": "player-one"
+          }
+        },
+        {
+          "kind": "set",
+          "target": "scene",
+          "value": {
+            "const": "game-over"
+          }
+        }
+      ]
+    },
+    {
+      "id": "win-player-two",
+      "name": "Player two reaches ten points",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/GameEvents.json",
+        "event_sid": "win-player-two",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "gte",
+          "left": {
+            "ref": "match.score.player2"
+          },
+          "right": {
+            "const": 10
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "match.winner",
+          "value": {
+            "const": "player-two"
+          }
+        },
+        {
+          "kind": "set",
+          "target": "scene",
+          "value": {
+            "const": "game-over"
+          }
+        }
+      ]
+    }
+  ]
+}

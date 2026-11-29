@@ -1,0 +1,48 @@
+{
+  "format": "impossible.object-type",
+  "version": 1,
+  "id": "Ball",
+  "plugin": "plugin.sprite",
+  "assetId": "asset-ball",
+  "properties": {
+    "width": 6,
+    "height": 6,
+    "origin": [
+      0.5,
+      0.5
+    ],
+    "collision": {
+      "shape": "circle",
+      "radius": 3
+    }
+  },
+  "behaviors": [
+    {
+      "id": "behavior.solid",
+      "enabled": true
+    }
+  ],
+  "animations": {
+    "Default": {
+      "frames": [
+        "images/ball.svg"
+      ],
+      "loop": false,
+      "durationMs": 0
+    }
+  },
+  "platformOverrides": {
+    "atari-2600": {
+      "rendererRole": "tia-ball",
+      "assetVariant": "images/ball-atari-2600.svg"
+    },
+    "nes": {
+      "rendererRole": "oam-sprite",
+      "assetVariant": "images/ball-nes.svg"
+    },
+    "commodore-64": {
+      "rendererRole": "vic-ii-sprite",
+      "assetVariant": "images/ball-c64.svg"
+    }
+  }
+}

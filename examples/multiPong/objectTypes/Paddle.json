@@ -1,0 +1,44 @@
+{
+  "format": "impossible.object-type",
+  "version": 1,
+  "id": "Paddle",
+  "plugin": "plugin.sprite",
+  "assetId": "asset-paddle",
+  "properties": {
+    "width": 8,
+    "height": 42,
+    "collision": {
+      "shape": "aabb"
+    }
+  },
+  "behaviors": [
+    {
+      "id": "behavior.solid",
+      "enabled": true
+    }
+  ],
+  "animations": {
+    "Default": {
+      "frames": [
+        "images/paddle.svg"
+      ],
+      "loop": false,
+      "durationMs": 0
+    }
+  },
+  "platformOverrides": {
+    "atari-2600": {
+      "rendererRole": "tia-player",
+      "assetVariant": "images/paddle-atari-2600.svg",
+      "schedule": "compiler-managed"
+    },
+    "nes": {
+      "rendererRole": "oam-sprite",
+      "assetVariant": "images/paddle-nes.svg"
+    },
+    "commodore-64": {
+      "rendererRole": "vic-ii-sprite",
+      "assetVariant": "images/paddle-c64.svg"
+    }
+  }
+}

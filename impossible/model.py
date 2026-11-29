@@ -27,6 +27,14 @@ PLATFORM_PROFILES = (
                     "Contemporary Android and iOS devices.", "Battery-aware rendering, scalable textures and touch-first input."),
     PlatformProfile("web-wasm", "WebAssembly / Browser", "web", "2D + 3D", "Canvas 2D / WebGL 2",
                     "Rust game logic running as WebAssembly inside a browser host.", "Browser sandbox, asynchronous assets, memory budgets and browser API boundaries."),
+    PlatformProfile("nintendo-3ds", "Nintendo 3DS", "handheld", "2D + dual screen", "Foundation Horizon host",
+                    "Nintendo 3DS homebrew target with upper and lower displays.", "400x240 upper LCD, 320x240 lower touch LCD, bounded CPU/LINEAR memory and target-specific packaging."),
+    PlatformProfile("atari-2600", "Atari 2600", "console", "2D", "TIA / 6507 ROM backend",
+                    "Scanline-driven 8-bit console target.", "No framebuffer or tilemap; TIA object scheduling, playfield, colors, 128-byte RAM and cycle-verified kernels."),
+    PlatformProfile("nes", "Nintendo Entertainment System", "console", "2D", "PPU / 2A03 ROM backend",
+                    "8-bit console with tile, sprite and mapper constraints.", "PPU nametables, OAM, palettes, mapper banks, APU channels and per-scanline sprite limits."),
+    PlatformProfile("commodore-64", "Commodore 64", "computer", "2D", "VIC-II / 6510",
+                    "8-bit home computer with character, bitmap and hardware-sprite modes.", "6510 memory banking, VIC-II graphics/sprites, SID audio, CIA input and PRG/cartridge layout."),
     PlatformProfile("gba", "Game Boy Advance", "handheld", "2D", "Console adapter",
                     "Classic handheld 2D target.", "Tile/sprite-sheet planning, palette-aware art and compact animation sets."),
     PlatformProfile("gbc", "Game Boy Color", "handheld", "2D", "Console adapter",
@@ -136,11 +144,24 @@ class Project:
         extra_fields = result.pop("extra_fields", {})
         native_index = result.pop("native_index", False)
         if native_index:
-            # Native .ieproj files are index documents. Preserve their exact
-            # resource trees and update only metadata this model truly owns.
+            # Native .ieproj files are index documents. Keep the resource index
+            # lossless while persisting the editor's normalized, typed model in
+            # a versioned extension field. Resource documents remain separate
+            # files in the package and can be regenerated from this model.
             result = dict(extra_fields)
+            result["format"] = "impossible-engine-project"
+            result["projectFormatVersion"] = 1
             result["name"] = self.name
             result["usedAddons"] = used_addons
+            result["activePlatform"] = self.active_platform
+            result["editorModel"] = {
+                "schemaVersion": 1,
+                "event_sheets": [asdict(item) for item in self.event_sheets],
+                "assets": [asdict(item) for item in self.assets],
+                "objects": [asdict(item) for item in self.objects],
+                "layouts": [asdict(item) for item in self.layouts],
+                "metadata": self.metadata,
+            }
             return result
         # Preserve future/foreign project metadata before writing current fields.
         result.update(extra_fields)
@@ -168,12 +189,18 @@ class Project:
             version = raw.get("schema_version", 1)
         if version != 1:
             raise ValueError(f"Unsupported project schema: {version}")
+        editor_model = raw.get("editorModel", {}) if native_index else raw
+        if not isinstance(editor_model, dict):
+            raise ValueError("editorModel must be a JSON object.")
+        if native_index and editor_model and editor_model.get("schemaVersion") != 1:
+            raise ValueError("Unsupported editorModel schema version.")
+
         def model_list(name: str) -> list[Any]:
-            value = raw.get(name, [])
+            value = editor_model.get(name, [])
             return value if isinstance(value, list) else []
 
         sheets = []
-        for item in ([] if native_index else model_list("event_sheets")):
+        for item in model_list("event_sheets"):
             events = [Event(**event) for event in item.get("events", [])]
             sheets.append(EventSheet(
                 id=str(item["id"]),
@@ -184,7 +211,9 @@ class Project:
                 groups=list(item.get("groups", [])),
             ))
         known_fields = {"name", "usedAddons", "used_addons"}
-        if not native_index:
+        if native_index:
+            known_fields.update({"format", "projectFormatVersion", "activePlatform", "editorModel"})
+        else:
             known_fields.update({"schema_version", "active_platform"})
             known_fields.update(
                 key for key in ("event_sheets", "assets", "objects", "layouts")
@@ -197,13 +226,74 @@ class Project:
             not isinstance(item, dict) for item in used_addons_raw
         ):
             raise ValueError("usedAddons must be an array of JSON objects.")
+        assets = [Asset(**item) for item in model_list("assets")]
+        if native_index:
+            # Import indexed Music files as normal logical assets so the same
+            # variant editor can prepare modern codecs and legacy audio formats.
+            roots = raw.get("rootFileFolders", {})
+            music_root = roots.get("music", {}) if isinstance(roots, dict) else {}
+            known_sources = {asset.source for asset in assets}
+            known_ids = {asset.id for asset in assets}
+
+            def import_music(node: Any, folder: str = "") -> None:
+                if not isinstance(node, dict):
+                    return
+                items = node.get("items", [])
+                if isinstance(items, list):
+                    for entry in items:
+                        if isinstance(entry, str):
+                            name, metadata = entry, {}
+                        elif isinstance(entry, dict):
+                            metadata = entry
+                            name = str(entry.get("name", entry.get("fileName", "")))
+                        else:
+                            continue
+                        if not name:
+                            continue
+                        source = str(metadata.get("source") or "/".join(
+                            part for part in ("music", folder, name) if part
+                        ))
+                        if source in known_sources:
+                            continue
+                        stable = str(metadata.get("sid", metadata.get("id", "")))
+                        slug = name.replace("/", "-").replace(" ", "-")
+                        asset_id = f"asset-music-{stable or slug}"
+                        suffix = 2
+                        base_id = asset_id
+                        while asset_id in known_ids:
+                            asset_id = f"{base_id}-{suffix}"
+                            suffix += 1
+                        assets.append(Asset(
+                            id=asset_id,
+                            name=str(metadata.get("displayName", name)),
+                            kind="music",
+                            source=source,
+                            variants=dict(metadata.get("variants", {}))
+                            if isinstance(metadata.get("variants", {}), dict) else {},
+                            notes="Imported from the native project Music folder.",
+                        ))
+                        known_sources.add(source)
+                        known_ids.add(asset_id)
+                children = node.get("subfolders", [])
+                if isinstance(children, list):
+                    for child in children:
+                        if isinstance(child, dict):
+                            child_name = str(child.get("name", ""))
+                            child_folder = "/".join(part for part in (folder, child_name) if part)
+                            import_music(child, child_folder)
+
+            import_music(music_root)
+
         project = cls(
             name=str(raw.get("name", "Untitled Project")),
             schema_version=1,
-            active_platform=str(raw.get("active_platform", "pc-modern")),
+            active_platform=str(
+                raw.get("activePlatform", editor_model.get("active_platform", "pc-modern"))
+                if native_index else raw.get("active_platform", "pc-modern")
+            ),
             event_sheets=sheets,
-            assets=[] if native_index else [Asset(**item) for item in model_list("assets")],
-            objects=[] if native_index else [GameObject(**item) for item in model_list("objects")],
+            assets=assets,
+            objects=[GameObject(**item) for item in model_list("objects")],
             layouts=[
                 Layout(
                     id=str(item["id"]),
@@ -213,10 +303,11 @@ class Project:
                     instances=[ObjectInstance(**instance) for instance in item.get("instances", [])],
                     properties=dict(item.get("properties", {})),
                 )
-                for item in ([] if native_index else model_list("layouts"))
+                for item in model_list("layouts")
             ],
             used_addons=[dict(item) for item in used_addons_raw],
-            metadata=dict(raw.get("metadata", {})) if isinstance(raw.get("metadata", {}), dict) and not native_index else {},
+            metadata=dict(editor_model.get("metadata", {}))
+            if isinstance(editor_model.get("metadata", {}), dict) else {},
             extra_fields={key: value for key, value in raw.items() if key not in known_fields},
             native_index=native_index,
         )

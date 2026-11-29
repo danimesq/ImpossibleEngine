@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,7 @@ from .operations import (
     set_object_override,
 )
 from .storage import load_project, save_project
+from .exporters import ExportError, export_project
 
 
 def _launch_gui() -> int:
@@ -352,11 +354,6 @@ def _handle_addons(args: argparse.Namespace) -> int:
 def _handle_events(args: argparse.Namespace) -> int:
     if args.events_action == "list":
         project = _load_project(args.project)
-        if project.native_index:
-            raise ValueError(
-                "Native Event Sheet documents are separate resources. Use the resources list command "
-                "to inspect them; event contents are not parsed by this CLI yet."
-            )
         rows = _event_rows(project, args.sheet)
         if args.format == "json":
             _emit(rows, "json")
@@ -368,11 +365,6 @@ def _handle_events(args: argparse.Namespace) -> int:
         return 0
 
     project = _load_project(args.project)
-    if project.native_index:
-        raise ValueError(
-            "Event Sheet documents are separate resources in native .ieproj files. "
-            "The current CLI edits Event Sheets only in the GTK prototype's inline project model."
-        )
     if args.events_action == "add":
         event = add_event(project, args.name, args.sheet)
         _save_project(project, args.project)
@@ -430,11 +422,6 @@ def _handle_layouts(args: argparse.Namespace) -> int:
 
 def _handle_objects(args: argparse.Namespace) -> int:
     project = _load_project(args.project)
-    if project.native_index:
-        raise ValueError(
-            "Native object-type resources are separate files. Use the resources list command "
-            "to inspect them; editing is not yet implemented for the native resource format."
-        )
     if args.objects_action == "list":
         rows = [{
             "id": obj.id, "name": obj.name, "asset_id": obj.asset_id,
@@ -461,11 +448,6 @@ def _handle_objects(args: argparse.Namespace) -> int:
 
 def _handle_assets(args: argparse.Namespace) -> int:
     project = _load_project(args.project)
-    if project.native_index:
-        raise ValueError(
-            "Native assets are indexed separately from the GTK prototype model. "
-            "Use the resources list command to inspect indexed resource files."
-        )
     if args.assets_action == "list":
         rows = [{
             "id": asset.id, "name": asset.name, "kind": asset.kind,
@@ -576,6 +558,19 @@ def _handle_platforms(args: argparse.Namespace) -> int:
         ("id", "ID"), ("name", "NAME"), ("family", "FAMILY"),
         ("dimension", "DIMENSION"), ("renderer", "RENDERER"),
     ])
+    return 0
+
+
+
+def _handle_export(args: argparse.Namespace) -> int:
+    # Code generation is owned by ImpossibleEngine. A local Foundation checkout
+    # is optional and is validated only when the caller explicitly supplies one.
+    foundation_root = args.foundation_root or os.environ.get("RUST_MULTICONSOLE_FOUNDATION")
+    output_dir = args.output_dir or str(
+        Path(args.project).expanduser().resolve().parent / "build" / "exports" / args.target
+    )
+    report = export_project(args.project, args.target, output_dir, foundation_root)
+    _emit(report, args.format)
     return 0
 
 
@@ -737,6 +732,14 @@ def build_parser() -> argparse.ArgumentParser:
     _format_option(platforms)
     platforms.set_defaults(handler=_handle_platforms)
 
+    export = commands.add_parser("export", help="Compile declarative project logic to a Rust consumer crate.")
+    export.add_argument("--project", required=True, help="Path to the native project.ieproj file.")
+    export.add_argument("--target", required=True, choices=("pc-modern", "web-wasm", "nintendo-3ds", "atari-2600"))
+    export.add_argument("--foundation-root", help="Local RustMultiConsoleFoundation checkout (or RUST_MULTICONSOLE_FOUNDATION).")
+    export.add_argument("--output-dir", help="Export destination (defaults to <project>/build/exports/<target>).")
+    _format_option(export, "json")
+    export.set_defaults(handler=_handle_export)
+
     return parser
 
 
@@ -753,7 +756,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         return int(args.handler(args) or 0)
-    except (AddonRegistryError, OSError, ValueError, KeyError) as exc:
+    except (AddonRegistryError, ExportError, OSError, ValueError, KeyError) as exc:
         print(f"[impossible] ERROR: {exc}", file=sys.stderr)
         return 1
 

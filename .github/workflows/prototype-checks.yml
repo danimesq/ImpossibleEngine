@@ -19,5 +19,16 @@ jobs:
         run: python -m compileall -q impossible tests
       - name: Validate GtkBuilder XML
         run: python -c "import xml.etree.ElementTree as ET; ET.parse('impossible/ui/main-window.ui')"
-      - name: Run platform model tests
+      - name: Run platform model and compiler tests
         run: python -m unittest discover -s tests -v
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Generate a consumer crate and compile it against Foundation runtime
+        run: |
+          set -euo pipefail
+          output="$(mktemp -d)"
+          python -m impossible.cli export \
+            --project ./examples/multiPong/project.ieproj \
+            --target pc-modern \
+            --output-dir "$output"
+          cargo check --manifest-path "$output/generated-rust/Cargo.toml"

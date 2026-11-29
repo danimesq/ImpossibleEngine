@@ -1,0 +1,69 @@
+{
+  "format": "impossible.event-sheet",
+  "version": 1,
+  "execution": {
+    "tick": "source_frame",
+    "delta_seconds": "source_dt",
+    "event_order": "source_tree",
+    "action_order": "declaration"
+  },
+  "events": [
+    {
+      "id": "help-init",
+      "name": "Initialize instructions",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/HowToPlayEvents.json",
+        "event_sid": "help-init",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "on_layout_start"
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "help.visible",
+          "value": {
+            "const": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "help-return",
+      "name": "Return to menu",
+      "source": {
+        "repository": "https://github.com/danimesq/ImpossibleEngine",
+        "path": "examples/multiPong/eventSheets/HowToPlayEvents.json",
+        "event_sid": "help-return",
+        "migration_status": "source_derived_unverified"
+      },
+      "trigger": {
+        "kind": "every_tick"
+      },
+      "conditions": [
+        {
+          "kind": "compare",
+          "op": "eq",
+          "left": {
+            "ref": "input.confirm.pressed"
+          },
+          "right": {
+            "const": true
+          }
+        }
+      ],
+      "actions": [
+        {
+          "kind": "set",
+          "target": "scene",
+          "value": {
+            "const": "menu"
+          }
+        }
+      ]
+    }
+  ]
+}

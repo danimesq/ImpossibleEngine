@@ -149,3 +149,21 @@ The GUI and CLI call the toolkit-independent operations in
 `impossible.operations` for Event Sheet edits, platform selection, asset
 variants, object overrides and project add-on selection. Keep editing behavior
 in that shared layer rather than implementing separate GUI and CLI semantics.
+
+
+## 🌈 Export project logic to Rust
+
+The impossible export command validates a native .ieproj project, reads indexed typed Event Sheet documents and generates a consumer-owned Rust crate. This compiler stage belongs to ImpossibleEngine.
+
+Example commands:
+
+    impossible export --project ./examples/multiPong/project.ieproj --target pc-modern
+    impossible export --project ./examples/multiPong/project.ieproj --target web-wasm
+    impossible export --project ./examples/multiPong/project.ieproj --target nintendo-3ds
+    impossible export --project ./examples/multiPong/project.ieproj --target atari-2600
+
+The generated source is written to build/exports/<target>/generated-rust/. Native, Web and Nintendo 3DS currently use the same generated semantic Rust source and depend on Foundation's generic foundation-runtime API. The selected target is recorded in the manifest; target-specific host entrypoints, final linking and packaging are separate stages and are not yet claimed as complete by this compiler slice.
+
+The --foundation-root option is optional. When supplied, it is checked for the generic foundation-runtime crate. Foundation does not parse .ieproj files or implement project-specific game rules.
+
+Atari 2600 currently creates an explicit asset/resource preflight report only, not a ROM. Fixed-step Event Sheet scheduling is rejected until a deterministic scheduler is implemented. Unsupported operations fail with diagnostics rather than being converted into magic strings.

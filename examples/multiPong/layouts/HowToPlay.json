@@ -1,0 +1,58 @@
+{
+  "format": "impossible.layout",
+  "version": 1,
+  "id": "HowToPlay",
+  "eventSheet": "HowToPlayEvents",
+  "width": 400,
+  "height": 240,
+  "layers": [
+    {
+      "id": "background",
+      "name": "Background",
+      "instances": [
+        {
+          "uid": 2001,
+          "object": "Court",
+          "x": 0,
+          "y": 0,
+          "width": 400,
+          "height": 240
+        }
+      ]
+    },
+    {
+      "id": "interface",
+      "name": "Instructions",
+      "instances": [
+        {
+          "uid": 2002,
+          "object": "MenuChoice",
+          "name": "P1: Arrow keys",
+          "x": 120,
+          "y": 80
+        },
+        {
+          "uid": 2003,
+          "object": "MenuChoice",
+          "name": "P2: WASD or touch",
+          "x": 120,
+          "y": 108
+        },
+        {
+          "uid": 2004,
+          "object": "MenuChoice",
+          "name": "First to 10 wins",
+          "x": 120,
+          "y": 136
+        },
+        {
+          "uid": 2005,
+          "object": "MenuChoice",
+          "name": "Confirm to return",
+          "x": 120,
+          "y": 184
+        }
+      ]
+    }
+  ]
+}

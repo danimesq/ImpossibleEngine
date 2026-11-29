@@ -1,0 +1,51 @@
+{
+  "format": "impossible.layout",
+  "version": 1,
+  "id": "Menu",
+  "eventSheet": "MenuEvents",
+  "width": 400,
+  "height": 240,
+  "layers": [
+    {
+      "id": "background",
+      "name": "Background",
+      "instances": [
+        {
+          "uid": 1001,
+          "object": "Court",
+          "x": 0,
+          "y": 0,
+          "width": 400,
+          "height": 240
+        }
+      ]
+    },
+    {
+      "id": "interface",
+      "name": "Interface",
+      "instances": [
+        {
+          "uid": 1002,
+          "object": "MenuChoice",
+          "name": "Single Player",
+          "x": 128,
+          "y": 112
+        },
+        {
+          "uid": 1003,
+          "object": "MenuChoice",
+          "name": "Two Players",
+          "x": 128,
+          "y": 139
+        },
+        {
+          "uid": 1004,
+          "object": "MenuChoice",
+          "name": "How to Play",
+          "x": 128,
+          "y": 166
+        }
+      ]
+    }
+  ]
+}

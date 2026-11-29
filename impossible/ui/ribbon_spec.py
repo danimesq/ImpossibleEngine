@@ -37,6 +37,7 @@ TABS = [
             _btn("validate", "Validate", "emblem-default-symbolic", "validate_project"),
             _btn("compile", "Compile logic", "applications-engineering-symbolic", "compile_logic"),
             _btn("preview", "Preview", "media-playback-start-symbolic", "run_project"),
+            _btn("export", "Export", "document-send-symbolic", "export_project"),
         ]),
     ]},
     {"id": "view", "label_key": "View", "groups": [
@@ -75,10 +76,21 @@ TABS = [
     ]},
 ]
 
+EXPORTERS = [
+    {"id": "desktop-x64", "name": "Desktop x64", "icon": "computer-symbolic",
+     "description": "Native desktop application for 64-bit x86 systems."},
+    {"id": "web", "name": "Web", "icon": "applications-internet-symbolic",
+     "description": "Browser build for modern web platforms."},
+    {"id": "nintendo-3ds", "name": "Nintendo 3DS", "icon": "applications-games-symbolic",
+     "description": "Homebrew package for Nintendo 3DS hardware."},
+]
+
+
 BACKSTAGE_ITEMS = [
     {"label": "New project", "action": "new_project"},
     {"label": "Open project…", "action": "open_project"},
     {"label": "Save project", "action": "save_project"},
+    {"label": "Export project…", "action": "export_project"},
     {"separator": True},
     {"label": "Validate project", "action": "validate_project"},
     {"label": "Compile logic", "action": "compile_logic"},

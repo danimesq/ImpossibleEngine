@@ -70,3 +70,5 @@ not an implementation or a commitment to remove GTK.
 ## 🌈 Console project exports
 
 See [Nintendo 3DS project export and runtime plan](docs/NINTENDO-3DS-EXPORT-PLAN.md) for the proposed route from validated Event Sheet/project data through the compiled Rust runtime and RustMultiConsoleFoundation to a homebrew `.3dsx`. The desktop editor remains a desktop authoring tool; this does not propose porting GTK or Python to the 3DS.
+
+See [Built-in Pong: shared game contract and Atari 2600 export](docs/BUILTIN-PONG-MULTITARGET-PLAN.md) for the plan to converge the ImpossibleEngine Pong authoring project with Foundation multiPong and add an Atari 2600 ROM target, while preserving Native, Web and 3DS paths. NES and Commodore 64 are recorded as separate future console targets.

@@ -66,3 +66,7 @@ See [Bevy integration and Rust editor options](docs/BEVY-INTEGRATION-AND-RUST-ED
 for two independent, compatible proposals: an optional Bevy ECS/2D/3D runtime
 and a possible Rust + Bevy UI editor. This is an architectural investigation,
 not an implementation or a commitment to remove GTK.
+
+## 🌈 Console project exports
+
+See [Nintendo 3DS project export and runtime plan](docs/NINTENDO-3DS-EXPORT-PLAN.md) for the proposed route from validated Event Sheet/project data through the compiled Rust runtime and RustMultiConsoleFoundation to a homebrew `.3dsx`. The desktop editor remains a desktop authoring tool; this does not propose porting GTK or Python to the 3DS.
